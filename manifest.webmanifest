@@ -1,0 +1,117 @@
+{
+  "id": "./index.html",
+  "name": "ระบบคลังไฟล์เอกสารสหกรณ์ (Datahub)",
+  "short_name": "คลังไฟล์สหกรณ์",
+  "description": "แอปพลิเคชันบริหารจัดการ ค้นหา และดาวน์โหลดคลังไฟล์เอกสารและแม่แบบมาตรฐานสำหรับสหกรณ์และกลุ่มงาน",
+  "lang": "th-TH",
+  "dir": "ltr",
+  "start_url": "./index.html?source=pwa",
+  "scope": "./",
+  "display": "standalone",
+  "display_override": [
+    "window-controls-overlay",
+    "standalone",
+    "minimal-ui"
+  ],
+  "orientation": "any",
+  "background_color": "#faf8f5",
+  "theme_color": "#faf8f5",
+  "categories": [
+    "productivity",
+    "business",
+    "government"
+  ],
+  "prefer_related_applications": false,
+  "icons": [
+    {
+      "src": "./icons/favicon-32.png",
+      "sizes": "32x32",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "./icons/apple-touch-icon.png",
+      "sizes": "180x180",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "./icons/icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "./icons/icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "./icons/icon-maskable-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable"
+    },
+    {
+      "src": "./icons/icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any"
+    }
+  ],
+  "shortcuts": [
+    {
+      "name": "ค้นหาเอกสารด่วน",
+      "short_name": "ค้นหาไฟล์",
+      "description": "เปิดหน้าคลังไฟล์และโฟกัสช่องค้นหาเอกสารทันที",
+      "url": "./index.html?page=home&focus=search",
+      "icons": [
+        {
+          "src": "./icons/icon-192.png",
+          "sizes": "192x192",
+          "type": "image/png"
+        }
+      ]
+    },
+    {
+      "name": "แม่แบบเอกสารมาตรฐาน",
+      "short_name": "แม่แบบเอกสาร",
+      "description": "ดาวน์โหลดแบบฟอร์มและแม่แบบเอกสารสหกรณ์",
+      "url": "./index.html?page=templates-hub",
+      "icons": [
+        {
+          "src": "./icons/icon-192.png",
+          "sizes": "192x192",
+          "type": "image/png"
+        }
+      ]
+    },
+    {
+      "name": "ขอรับบริการข้อมูล",
+      "short_name": "บริการข้อมูล",
+      "description": "ส่งคำขอหรือติดตามสถานะขอรับบริการข้อมูลเอกสาร",
+      "url": "./index.html?page=document-requests",
+      "icons": [
+        {
+          "src": "./icons/icon-192.png",
+          "sizes": "192x192",
+          "type": "image/png"
+        }
+      ]
+    },
+    {
+      "name": "สถิติคลังเอกสาร",
+      "short_name": "สถิติ",
+      "description": "ดูสถิติการอัปโหลดและดาวน์โหลดเอกสารของสหกรณ์",
+      "url": "./index.html?page=stats",
+      "icons": [
+        {
+          "src": "./icons/icon-192.png",
+          "sizes": "192x192",
+          "type": "image/png"
+        }
+      ]
+    }
+  ]
+}

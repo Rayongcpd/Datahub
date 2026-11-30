@@ -45,35 +45,39 @@ window.retryConnectionNow = function () {
     return false;
 };
 
-/**
- * Send API request to Google Apps Script with Smart Auto-Retry
- * @param {string} action - Function name to call
- * @param {Object} params - Parameters to pass
- * @returns {Promise<Object>} Response from API
- */
-async function callAPI(action, params = {}) {
-    // 🟢 กรณีรันบน Google Apps Script โดยตรง: เรียกผ่าน google.script.run ตรงๆ (ไม่มี CORS 100%)
-    if (isNativeGAS && window.google && window.google.script && window.google.script.run) {
-        return new Promise((resolve) => {
-            google.script.run
-                .withSuccessHandler((result) => resolve(result))
-                .withFailureHandler((err) => {
-                    console.error(`GAS API Error (${action}):`, err);
-                    resolve({
-                        success: false,
-                        message: 'GAS Error: ' + (err.message || String(err))
-                    });
-                })
-                .routeApiCall(action, params);
-        });
-    }
+// รายการ Action สำหรับอ่านข้อมูลที่รองรับ Instant Boot (Stale-While-Revalidate) และโหมดออฟไลน์
+const SWR_BOOT_ACTIONS = ['getInitialData', 'getTemplates', 'getStatistics'];
+const OFFLINE_READ_ACTIONS = [
+    'getInitialData',
+    'getTemplates',
+    'getStatistics',
+    'getKPIData',
+    'getCooperativeStats',
+    'getCooperativeComparisonData',
+    'getTypes',
+    'getCooperatives',
+    'getGroups',
+    'getDocumentRequests',
+    'getAllDeleteRequests',
+    'getTitleEditRequests',
+    'getRecycleBinFiles'
+];
 
-    // 🔵 กรณีรันบน GitHub Pages: พยายามเชื่อมต่อและ Auto-Retry จนกว่าจะได้
-    const isCriticalBootstrap = (action === 'getInitialData');
-    const maxRetries = isCriticalBootstrap ? API_RETRY_CONFIG.initialLoadMaxRetries : API_RETRY_CONFIG.defaultMaxRetries;
+// เก็บงาน Background SWR ที่กำลังรันอยู่เพื่อป้องกันการยิงซ้ำซ้อน
+const activeSwrInflight = new Map();
+
+/**
+ * ฟังก์ชันภายในสำหรับส่ง Request ไปยัง Google Apps Script พร้อมระบบ Auto-Retry
+ */
+async function performNetworkAPI(action, params = {}, options = {}) {
+    const isSilent = !!options.silent;
+    const isCriticalBootstrap = (action === 'getInitialData') && !isSilent;
+    const maxRetries = isSilent
+        ? 3
+        : (isCriticalBootstrap ? API_RETRY_CONFIG.initialLoadMaxRetries : API_RETRY_CONFIG.defaultMaxRetries);
     const HEAVY_ACTIONS = ['checkImportDuplicates', 'importFromDriveBatch', 'processImportFolder', 'uploadFiles'];
-    const currentTimeoutMs = HEAVY_ACTIONS.includes(action) 
-        ? (API_RETRY_CONFIG.heavyRequestTimeoutMs || 120000) 
+    const currentTimeoutMs = HEAVY_ACTIONS.includes(action)
+        ? (API_RETRY_CONFIG.heavyRequestTimeoutMs || 120000)
         : API_RETRY_CONFIG.requestTimeoutMs;
     let attempt = 0;
     let lastError = null;
@@ -112,13 +116,30 @@ async function callAPI(action, params = {}) {
 
             const data = await response.json();
 
-            // หาก Apps Script ส่งข้อมูลกลับมาสำเร็จ
             if (data && typeof data === 'object') {
-                if (attempt > 1) {
+                if (attempt > 1 && !isSilent) {
                     console.info(`%c[Datahub API] เชื่อมต่อสำเร็จในครั้งที่ ${attempt} (${action})`, 'color: #10b981; font-weight: bold;');
                     window.dispatchEvent(new CustomEvent('datahub:connection-recovered', {
                         detail: { action, attempt }
                     }));
+                }
+                // บันทึก Snapshot ลง IndexedDB หากเป็นรายการอ่านข้อมูลที่สำเร็จ
+                if (data.success && OFFLINE_READ_ACTIONS.includes(action) && window.DatahubStore) {
+                    window.DatahubStore.setSnapshot(action, params, data).catch(() => {});
+                } else if (
+                    data.success &&
+                    window.DatahubStore &&
+                    !['login', 'previewFile', 'getFileForPrint', 'incrementVisitorCount', 'incrementDownload', 'recordDownloadAndGetFileUrl', 'getImportProgress'].includes(action)
+                ) {
+                    // หลังการเพิ่ม/แก้ไข/ลบข้อมูลสำเร็จ ให้อัปเดตแคชหลักเบื้องหลังอัตโนมัติ
+                    setTimeout(() => {
+                        if (typeof window.refreshDatahubNetwork === 'function' && navigator.onLine !== false) {
+                            window.refreshDatahubNetwork('getInitialData').catch(() => {});
+                            if (action.toLowerCase().includes('template')) {
+                                window.refreshDatahubNetwork('getTemplates').catch(() => {});
+                            }
+                        }
+                    }, 800);
                 }
                 return data;
             } else {
@@ -131,10 +152,16 @@ async function callAPI(action, params = {}) {
             const isAbort = error.name === 'AbortError';
             const errorMsg = isAbort ? 'การเชื่อมต่อหมดเวลา (Timeout)' : (error.message || String(error));
 
-            console.warn(`[Datahub API] การเรียก ${action} ครั้งที่ ${attempt}/${maxRetries} ไม่สำเร็จ: ${errorMsg}`);
+            if (!isSilent) {
+                console.warn(`[Datahub API] การเรียก ${action} ครั้งที่ ${attempt}/${maxRetries} ไม่สำเร็จ: ${errorMsg}`);
+            }
+
+            // หากออฟไลน์กลางคัน ไม่ต้องวน Retry ต่อ
+            if (typeof navigator !== 'undefined' && navigator.onLine === false) {
+                break;
+            }
 
             if (attempt < maxRetries) {
-                // คำนวณเวลารอแบบ Exponential Backoff + Jitter
                 const calculatedDelay = Math.min(
                     API_RETRY_CONFIG.maxDelayMs,
                     API_RETRY_CONFIG.initialDelayMs * Math.pow(API_RETRY_CONFIG.backoffFactor, attempt - 1)
@@ -142,50 +169,180 @@ async function callAPI(action, params = {}) {
                 const jitter = Math.floor(Math.random() * 400);
                 const delayMs = Math.round(calculatedDelay + jitter);
 
-                // แจ้ง UI ให้ทราบเพื่อแสดงสถานะหรือนับถอยหลัง
-                window.dispatchEvent(new CustomEvent('datahub:connection-retry', {
-                    detail: {
-                        action: action,
-                        attempt: attempt,
-                        maxRetries: maxRetries,
-                        delayMs: delayMs,
-                        isCriticalBootstrap: isCriticalBootstrap,
-                        error: errorMsg
-                    }
-                }));
+                if (!isSilent) {
+                    window.dispatchEvent(new CustomEvent('datahub:connection-retry', {
+                        detail: {
+                            action: action,
+                            attempt: attempt,
+                            maxRetries: maxRetries,
+                            delayMs: delayMs,
+                            isCriticalBootstrap: isCriticalBootstrap,
+                            error: errorMsg
+                        }
+                    }));
+                }
 
-                // รอหน่วงเวลา หรือถ้าผู้ใช้กด "ลองทันที" ให้ resolve ทันที
                 await new Promise((resolve) => {
                     const timer = setTimeout(() => {
-                        activeManualRetryResolver = null;
+                        if (!isSilent) activeManualRetryResolver = null;
                         resolve();
                     }, delayMs);
 
-                    activeManualRetryResolver = () => {
-                        clearTimeout(timer);
-                        resolve();
-                    };
+                    if (!isSilent) {
+                        activeManualRetryResolver = () => {
+                            clearTimeout(timer);
+                            resolve();
+                        };
+                    }
                 });
             }
         }
     }
 
-    // กรณีพยายามจนครบแล้วยังไม่ได้
-    console.error(`[Datahub API] ล้มเหลวหลังจากพยายาม ${maxRetries} ครั้ง (${action}):`, lastError);
-    window.dispatchEvent(new CustomEvent('datahub:connection-failed', {
-        detail: {
-            action: action,
-            attempts: maxRetries,
-            error: lastError ? (lastError.message || String(lastError)) : 'Unknown error',
-            isCriticalBootstrap: isCriticalBootstrap
-        }
-    }));
+    if (!isSilent) {
+        console.error(`[Datahub API] ล้มเหลวหลังจากพยายาม ${maxRetries} ครั้ง (${action}):`, lastError);
+        window.dispatchEvent(new CustomEvent('datahub:connection-failed', {
+            detail: {
+                action: action,
+                attempts: maxRetries,
+                error: lastError ? (lastError.message || String(lastError)) : 'Unknown error',
+                isCriticalBootstrap: isCriticalBootstrap
+            }
+        }));
+    }
 
     return {
         success: false,
-        message: `ไม่สามารถเชื่อมต่อเซิร์ฟเวอร์ได้หลังจากพยายาม ${maxRetries} ครั้ง: ` + (lastError ? lastError.message : 'Unknown')
+        message: `ไม่สามารถเชื่อมต่อเซิร์ฟเวอร์ได้: ` + (lastError ? lastError.message : 'Unknown')
     };
 }
+
+/**
+ * Send API request to Google Apps Script with Instant Boot (SWR) & Offline Resilience
+ * @param {string} action - Function name to call
+ * @param {Object} params - Parameters to pass
+ * @param {Object} options - Optional { bypassCache, silent }
+ * @returns {Promise<Object>} Response from API
+ */
+async function callAPI(action, params = {}, options = {}) {
+    // 🟢 กรณีรันบน Google Apps Script โดยตรง: เรียกผ่าน google.script.run ตรงๆ (ไม่มี CORS 100%)
+    if (isNativeGAS && window.google && window.google.script && window.google.script.run) {
+        return new Promise((resolve) => {
+            google.script.run
+                .withSuccessHandler((result) => resolve(result))
+                .withFailureHandler((err) => {
+                    console.error(`GAS API Error (${action}):`, err);
+                    resolve({
+                        success: false,
+                        message: 'GAS Error: ' + (err.message || String(err))
+                    });
+                })
+                .routeApiCall(action, params);
+        });
+    }
+
+    const isReadAction = OFFLINE_READ_ACTIONS.includes(action);
+    const isSwrAction = SWR_BOOT_ACTIONS.includes(action);
+    const isOffline = (typeof navigator !== 'undefined' && navigator.onLine === false);
+    const cachedRecord = (isReadAction && window.DatahubStore && !options.bypassCache)
+        ? await window.DatahubStore.getSnapshot(action, params)
+        : null;
+
+    // ⚡ 1. โหมดออฟไลน์: คืนค่าจากแคชทันทีสำหรับรายการอ่านข้อมูล หรือแจ้งเตือนทันทีสำหรับรายการแก้ไขข้อมูล
+    if (isOffline) {
+        if (isReadAction) {
+            const fallbackRecord = cachedRecord || (window.DatahubStore ? await window.DatahubStore.getSnapshot(action, params) : null);
+            if (fallbackRecord && fallbackRecord.payload) {
+                window.dispatchEvent(new CustomEvent('datahub:offline-served', {
+                    detail: { action, updatedAt: fallbackRecord.updatedAt }
+                }));
+                return Object.assign({}, fallbackRecord.payload, {
+                    _fromCache: true,
+                    _offline: true,
+                    _cachedAt: fallbackRecord.updatedAt
+                });
+            }
+            return {
+                success: false,
+                offline: true,
+                message: 'ไม่มีสัญญาณอินเทอร์เน็ต และยังไม่มีข้อมูลแคชในเครื่องสำหรับหน้านี้'
+            };
+        }
+        return {
+            success: false,
+            offline: true,
+            message: 'ขณะนี้อุปกรณ์ออฟไลน์ ไม่สามารถบันทึกหรือส่งข้อมูลไปยังเซิร์ฟเวอร์ได้ กรุณาเชื่อมต่ออินเทอร์เน็ตแล้วลองใหม่'
+        };
+    }
+
+    // ⚡ 2. Instant Boot (Stale-While-Revalidate): คืนข้อมูลจากแคชทันที (< 50ms) แล้วซิงค์เบื้องหลังเงียบๆ
+    if (isSwrAction && cachedRecord && cachedRecord.payload && cachedRecord.payload.success && !options.bypassCache) {
+        window.dispatchEvent(new CustomEvent('datahub:instant-boot', {
+            detail: { action, updatedAt: cachedRecord.updatedAt }
+        }));
+
+        const inflightKey = action + '::' + JSON.stringify(params || {});
+        if (!activeSwrInflight.has(inflightKey)) {
+            window.dispatchEvent(new CustomEvent('datahub:swr-sync-start', { detail: { action } }));
+            const bgPromise = performNetworkAPI(action, params, { silent: true })
+                .then((freshData) => {
+                    if (freshData && freshData.success) {
+                        let changed = true;
+                        if (action === 'getInitialData' && window.DatahubStore) {
+                            changed = window.DatahubStore.computeInitialDataDigest(cachedRecord.payload) !==
+                                      window.DatahubStore.computeInitialDataDigest(freshData);
+                        }
+                        window.dispatchEvent(new CustomEvent('datahub:swr-updated', {
+                            detail: { action, params, data: freshData, changed }
+                        }));
+                        window.dispatchEvent(new CustomEvent('datahub:swr-sync-end', {
+                            detail: { action, ok: true, changed }
+                        }));
+                    } else {
+                        window.dispatchEvent(new CustomEvent('datahub:swr-sync-end', {
+                            detail: { action, ok: false }
+                        }));
+                    }
+                })
+                .catch(() => {
+                    window.dispatchEvent(new CustomEvent('datahub:swr-sync-end', {
+                        detail: { action, ok: false }
+                    }));
+                })
+                .finally(() => {
+                    activeSwrInflight.delete(inflightKey);
+                });
+            activeSwrInflight.set(inflightKey, bgPromise);
+        }
+
+        return Object.assign({}, cachedRecord.payload, {
+            _fromCache: true,
+            _cachedAt: cachedRecord.updatedAt
+        });
+    }
+
+    // ⚡ 3. การเรียกเครือข่ายปกติ พร้อม Fallback ไปยังแคชหากเครือข่ายล้มเหลว
+    const networkResult = await performNetworkAPI(action, params, options);
+    if (!networkResult.success && isReadAction) {
+        const fallback = cachedRecord || (window.DatahubStore ? await window.DatahubStore.getSnapshot(action, params) : null);
+        if (fallback && fallback.payload && fallback.payload.success) {
+            window.dispatchEvent(new CustomEvent('datahub:offline-served', {
+                detail: { action, updatedAt: fallback.updatedAt, networkFallback: true }
+            }));
+            return Object.assign({}, fallback.payload, {
+                _fromCache: true,
+                _cachedAt: fallback.updatedAt
+            });
+        }
+    }
+
+    return networkResult;
+}
+
+// ฟังก์ชันสำหรับบังคับดึงข้อมูลใหม่จากเซิร์ฟเวอร์โดยตรง (ใช้กับ Pull-to-Refresh และหลังแก้ไขข้อมูล)
+window.refreshDatahubNetwork = async function (action = 'getInitialData', params = {}) {
+    return await callAPI(action, params, { bypassCache: true, silent: true });
+};
 
 // =================================================================
 // API WRAPPER FUNCTIONS

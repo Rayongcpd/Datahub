@@ -1,0 +1,75 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <meta name="theme-color" content="#faf8f5">
+  <title>ออฟไลน์ — ระบบคลังไฟล์เอกสารสหกรณ์</title>
+  <style>
+    :root {
+      --bg: #faf8f5;
+      --card: #ffffff;
+      --border: #e7e2dc;
+      --text: #2d2a26;
+      --sub: #6b6560;
+      --accent: #c27b53;
+    }
+    @media (prefers-color-scheme: dark) {
+      :root {
+        --bg: #11100e;
+        --card: #1a1816;
+        --border: #302d29;
+        --text: #f2ede4;
+        --sub: #bbb4a9;
+        --accent: #d28c63;
+      }
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      min-height: 100dvh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 24px;
+      font-family: -apple-system, BlinkMacSystemFont, "Sarabun", sans-serif;
+      background: var(--bg);
+      color: var(--text);
+    }
+    .card {
+      width: 100%;
+      max-width: 380px;
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 22px;
+      padding: 28px 24px;
+      text-align: center;
+      box-shadow: 0 10px 30px rgba(0,0,0,0.06);
+    }
+    img { width: 72px; height: 72px; border-radius: 18px; margin-bottom: 16px; }
+    h1 { font-size: 1.15rem; margin: 0 0 8px; }
+    p { font-size: 0.9rem; color: var(--sub); line-height: 1.6; margin: 0 0 20px; }
+    a, button {
+      display: block;
+      width: 100%;
+      padding: 12px 18px;
+      border-radius: 12px;
+      border: none;
+      background: var(--accent);
+      color: #fff;
+      font-size: 0.95rem;
+      font-weight: 600;
+      text-decoration: none;
+      cursor: pointer;
+    }
+  </style>
+</head>
+<body>
+  <div class="card">
+    <img src="./icons/icon-192.png" alt="คลังไฟล์สหกรณ์">
+    <h1>ขณะนี้ไม่มีการเชื่อมต่ออินเทอร์เน็ต</h1>
+    <p>กรุณาตรวจสอบสัญญาณเครือข่าย หรือกลับไปยังหน้าหลักเพื่อเปิดดูรายการเอกสารที่แคชไว้ในเครื่อง</p>
+    <a href="./index.html">เปิดคลังไฟล์ที่แคชไว้</a>
+  </div>
+</body>
+</html>

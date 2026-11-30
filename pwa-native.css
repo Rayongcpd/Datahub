@@ -1,0 +1,583 @@
+/**
+ * Native-like PWA Shell Stylesheet for Datahub (ระบบคลังไฟล์เอกสารสหกรณ์)
+ * Integrates with Claude-Style Warm Terracotta Design System (Light & Dark Mode)
+ */
+
+:root {
+  --safe-top: env(safe-area-inset-top, 0px);
+  --safe-bottom: env(safe-area-inset-bottom, 0px);
+  --safe-left: env(safe-area-inset-left, 0px);
+  --safe-right: env(safe-area-inset-right, 0px);
+  --pwa-bottom-bar-height: 64px;
+}
+
+/* ===== Global Native Touch & Feel Polish ===== */
+html {
+  -webkit-text-size-adjust: 100%;
+  scroll-behavior: smooth;
+}
+
+body {
+  -webkit-tap-highlight-color: transparent;
+  overscroll-behavior-y: none;
+  padding-left: var(--safe-left);
+  padding-right: var(--safe-right);
+}
+
+/* Prevent accidental text selection on UI chrome while keeping document titles selectable */
+header,
+nav,
+button,
+.btn-primary,
+.btn-secondary,
+.btn-ghost,
+.action-btn,
+.file-badge,
+.pwa-bottom-nav,
+.pwa-sheet-panel,
+.pwa-fab {
+  -webkit-user-select: none;
+  user-select: none;
+}
+
+/* Crisp spring feedback on touch buttons */
+button:active:not(:disabled),
+.pwa-tap:active {
+  transform: scale(0.96);
+}
+
+/* ===== Top Offline & App Update Banners ===== */
+.pwa-offline-bar {
+  position: sticky;
+  top: 0;
+  z-index: 60;
+  display: none;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  padding: 6px 14px;
+  font-size: 0.78rem;
+  font-weight: 600;
+  background: #c9a84c;
+  color: #1a1816;
+  text-align: center;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.08);
+}
+
+.pwa-offline-bar.is-visible {
+  display: flex;
+}
+
+/* Subtle Background Sync Chip inside Header */
+.pwa-sync-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 4px 10px;
+  border-radius: 999px;
+  font-size: 0.72rem;
+  font-weight: 600;
+  background: var(--bg-muted);
+  color: var(--text-secondary);
+  border: 1px solid var(--border-subtle);
+  transition: opacity 0.25s ease, transform 0.25s ease;
+}
+
+.pwa-sync-chip.is-hidden {
+  display: none !important;
+}
+
+.pwa-sync-dot {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: var(--accent);
+  animation: pwaPulse 1.2s infinite ease-in-out;
+}
+
+.pwa-sync-chip.is-ready .pwa-sync-dot {
+  background: var(--success);
+  animation: none;
+}
+
+@keyframes pwaPulse {
+  0%, 100% { opacity: 1; transform: scale(1); }
+  50% { opacity: 0.35; transform: scale(0.82); }
+}
+
+/* Header Install Pill Button */
+.pwa-install-header-btn {
+  display: none;
+  align-items: center;
+  gap: 6px;
+  padding: 6px 12px;
+  border-radius: 999px;
+  font-size: 0.78rem;
+  font-weight: 600;
+  background: var(--accent-muted);
+  color: var(--accent);
+  border: 1px solid rgba(194, 123, 83, 0.28);
+  cursor: pointer;
+  transition: all 0.2s ease;
+}
+
+.pwa-install-header-btn:hover {
+  background: var(--accent);
+  color: #ffffff;
+}
+
+.pwa-install-header-btn.is-available {
+  display: inline-flex;
+}
+
+/* Pull-to-Refresh Indicator */
+.pwa-ptr-indicator {
+  position: fixed;
+  top: calc(var(--safe-top) + 60px);
+  left: 50%;
+  transform: translate(-50%, -24px) scale(0.85);
+  opacity: 0;
+  z-index: 55;
+  pointer-events: none;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 7px 14px;
+  border-radius: 999px;
+  background: var(--bg-elevated);
+  color: var(--text-primary);
+  border: 1px solid var(--border-subtle);
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.12);
+  font-size: 0.78rem;
+  font-weight: 600;
+  transition: opacity 0.18s ease, transform 0.18s ease;
+}
+
+.pwa-ptr-indicator.is-active {
+  opacity: 1;
+  transform: translate(-50%, 0) scale(1);
+}
+
+.pwa-ptr-spinner {
+  width: 16px;
+  height: 16px;
+  border: 2px solid var(--border-subtle);
+  border-top-color: var(--accent);
+  border-radius: 50%;
+}
+
+.pwa-ptr-indicator.is-refreshing .pwa-ptr-spinner {
+  animation: pwaSpin 0.75s linear infinite;
+}
+
+@keyframes pwaSpin {
+  to { transform: rotate(360deg); }
+}
+
+/* App Update Available Toast Banner */
+.pwa-update-toast {
+  position: fixed;
+  left: 50%;
+  bottom: calc(var(--pwa-bottom-bar-height) + var(--safe-bottom) + 14px);
+  transform: translateX(-50%);
+  z-index: 1200;
+  display: none;
+  align-items: center;
+  gap: 12px;
+  padding: 10px 14px 10px 16px;
+  border-radius: 14px;
+  background: #2d2a26;
+  color: #faf8f5;
+  box-shadow: 0 12px 32px rgba(0, 0, 0, 0.25);
+  font-size: 0.82rem;
+  max-width: calc(100vw - 24px);
+}
+
+.pwa-update-toast.is-visible {
+  display: flex;
+  animation: pwaSlideUp 0.28s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+/* ===== Reusable Swipeable Native Bottom Sheet ===== */
+.pwa-sheet-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 1100;
+  background: rgba(26, 24, 22, 0.48);
+  backdrop-filter: blur(3px);
+  -webkit-backdrop-filter: blur(3px);
+  display: none;
+  align-items: flex-end;
+  justify-content: center;
+  opacity: 0;
+  transition: opacity 0.22s ease;
+}
+
+.pwa-sheet-backdrop.is-open {
+  display: flex;
+  opacity: 1;
+}
+
+.pwa-sheet-panel {
+  width: 100%;
+  max-width: 540px;
+  max-height: 86dvh;
+  background: var(--bg-elevated);
+  color: var(--text-primary);
+  border-top: 1px solid var(--border-subtle);
+  border-radius: 24px 24px 0 0;
+  box-shadow: 0 -10px 40px rgba(0, 0, 0, 0.16);
+  display: flex;
+  flex-direction: column;
+  padding-bottom: calc(16px + var(--safe-bottom));
+  transform: translateY(0);
+  animation: pwaSheetSlideIn 0.28s cubic-bezier(0.16, 1, 0.3, 1);
+  will-change: transform;
+}
+
+@keyframes pwaSheetSlideIn {
+  from { transform: translateY(100%); }
+  to { transform: translateY(0); }
+}
+
+@keyframes pwaSlideUp {
+  from { opacity: 0; transform: translate(-50%, 14px); }
+  to { opacity: 1; transform: translate(-50%, 0); }
+}
+
+.pwa-sheet-handle-area {
+  padding: 10px 0 6px;
+  cursor: grab;
+  touch-action: none;
+}
+
+.pwa-sheet-handle {
+  width: 40px;
+  height: 4.5px;
+  border-radius: 999px;
+  background: var(--border-focus);
+  margin: 0 auto;
+}
+
+.pwa-sheet-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 6px 20px 12px;
+  border-bottom: 1px solid var(--border-subtle);
+}
+
+.pwa-sheet-body {
+  padding: 16px 20px;
+  overflow-y: auto;
+  -webkit-overflow-scrolling: touch;
+}
+
+.pwa-sheet-item {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 13px 14px;
+  border-radius: 14px;
+  border: 1px solid var(--border-subtle);
+  background: var(--bg-primary);
+  color: var(--text-primary);
+  font-size: 0.9rem;
+  font-weight: 500;
+  text-align: left;
+  transition: all 0.18s ease;
+}
+
+.pwa-sheet-item + .pwa-sheet-item {
+  margin-top: 8px;
+}
+
+.pwa-sheet-item.is-selected,
+.pwa-sheet-item:active {
+  border-color: var(--accent);
+  background: var(--accent-muted);
+}
+
+/* ===== Role-Aware Bottom Navigation & FAB (Mobile < 768px) ===== */
+.pwa-bottom-nav {
+  display: none;
+}
+
+.pwa-fab {
+  display: none;
+}
+
+.pwa-mobile-filter-btn {
+  display: none;
+}
+
+@media (max-width: 767.98px) {
+  /* Prevent iOS Safari input auto-zoom */
+  input,
+  select,
+  textarea {
+    font-size: 16px !important;
+  }
+
+  /* Safe-area aware compact top app bar */
+  header.glass-header {
+    padding-top: var(--safe-top);
+  }
+
+  header.glass-header nav > div {
+    min-height: 58px !important;
+    padding-top: 8px !important;
+    padding-bottom: 8px !important;
+  }
+
+  header.glass-header img {
+    width: 36px !important;
+    height: 36px !important;
+    margin-right: 10px !important;
+  }
+
+  #brand-logo {
+    font-size: 1rem !important;
+    max-width: 175px;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  /* Hide legacy hamburger menu once Native Bottom Tab Bar is initialized */
+  body.pwa-shell-ready #mobile-menu-button,
+  body.pwa-shell-ready #mobile-menu {
+    display: none !important;
+  }
+
+  /* Give main content comfortable room above Fixed Bottom Tab Bar */
+  body.pwa-shell-ready main.container {
+    padding-top: 14px !important;
+    padding-bottom: calc(var(--pwa-bottom-bar-height) + var(--safe-bottom) + 28px) !important;
+  }
+
+  /* Hide heavy web footer in standalone mobile app mode, or pad it cleanly in browser */
+  body.pwa-shell-ready footer {
+    padding-top: 24px !important;
+    padding-bottom: calc(var(--pwa-bottom-bar-height) + var(--safe-bottom) + 24px) !important;
+  }
+
+  @media (display-mode: standalone) {
+    body.pwa-shell-ready footer {
+      display: none !important;
+    }
+  }
+
+  /* Compact Sticky Search + Native Filter Sheet Button on Home Page */
+  body.pwa-shell-ready #home-group-filter,
+  body.pwa-shell-ready #home-type-filter {
+    display: none !important;
+  }
+
+  body.pwa-shell-ready .pwa-mobile-filter-btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    height: 42px;
+    padding: 0 14px;
+    border-radius: 10px;
+    border: 1px solid var(--border-subtle);
+    background: var(--bg-elevated);
+    color: var(--text-primary);
+    font-size: 0.85rem;
+    font-weight: 600;
+    flex-shrink: 0;
+    white-space: nowrap;
+  }
+
+  body.pwa-shell-ready .pwa-mobile-filter-btn.has-filters {
+    border-color: var(--accent);
+    background: var(--accent-muted);
+    color: var(--accent);
+  }
+
+  .pwa-filter-count-badge {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-width: 18px;
+    height: 18px;
+    padding: 0 5px;
+    border-radius: 999px;
+    background: var(--accent);
+    color: #ffffff;
+    font-size: 0.7rem;
+    font-weight: 700;
+  }
+
+  /* Fixed Role-Aware Bottom Navigation Bar */
+  body.pwa-shell-ready .pwa-bottom-nav {
+    position: fixed;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    z-index: 900;
+    display: grid;
+    grid-template-columns: repeat(5, minmax(0, 1fr));
+    align-items: center;
+    height: calc(var(--pwa-bottom-bar-height) + var(--safe-bottom));
+    padding: 4px 6px var(--safe-bottom);
+    background: rgba(255, 255, 255, 0.92);
+    backdrop-filter: blur(18px);
+    -webkit-backdrop-filter: blur(18px);
+    border-top: 1px solid var(--border-subtle);
+    box-shadow: 0 -4px 20px rgba(45, 42, 38, 0.06);
+  }
+
+  body[data-theme="dark"].pwa-shell-ready .pwa-bottom-nav {
+    background: rgba(26, 24, 22, 0.92);
+    box-shadow: 0 -4px 24px rgba(0, 0, 0, 0.35);
+  }
+
+  .pwa-tab-btn {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 2px;
+    height: 54px;
+    border-radius: 12px;
+    color: var(--text-tertiary);
+    background: transparent;
+    border: none;
+    padding: 4px 2px;
+    cursor: pointer;
+    transition: color 0.18s ease, transform 0.14s ease;
+  }
+
+  .pwa-tab-btn.is-active {
+    color: var(--accent);
+  }
+
+  .pwa-tab-btn.is-active::before {
+    content: '';
+    position: absolute;
+    top: 2px;
+    width: 24px;
+    height: 3px;
+    border-radius: 999px;
+    background: var(--accent);
+  }
+
+  .pwa-tab-icon-wrap {
+    position: relative;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 26px;
+    height: 24px;
+  }
+
+  .pwa-tab-label {
+    font-size: 0.68rem;
+    line-height: 1.15;
+    font-weight: 500;
+    max-width: 100%;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  .pwa-tab-btn.is-active .pwa-tab-label {
+    font-weight: 700;
+  }
+
+  .pwa-tab-badge {
+    position: absolute;
+    top: -4px;
+    right: -9px;
+    min-width: 17px;
+    height: 17px;
+    padding: 0 4px;
+    border-radius: 999px;
+    background: var(--danger);
+    color: #ffffff;
+    font-size: 0.65rem;
+    font-weight: 700;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    border: 1.5px solid var(--bg-elevated);
+  }
+
+  /* Floating Action Button (FAB) */
+  body.pwa-shell-ready .pwa-fab.is-visible {
+    position: fixed;
+    right: 16px;
+    bottom: calc(var(--pwa-bottom-bar-height) + var(--safe-bottom) + 16px);
+    z-index: 890;
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    height: 48px;
+    padding: 0 18px;
+    border-radius: 16px;
+    background: var(--accent);
+    color: #ffffff;
+    font-size: 0.85rem;
+    font-weight: 600;
+    border: none;
+    box-shadow: 0 8px 24px rgba(194, 123, 83, 0.38);
+    cursor: pointer;
+  }
+
+  /* Convert existing Modals into Native Bottom Sheets on Mobile */
+  .modal {
+    align-items: flex-end !important;
+    padding: 0 !important;
+  }
+
+  .modal > .modal-content,
+  #file-type-modal > div {
+    border-radius: 22px 22px 0 0 !important;
+    max-width: 100% !important;
+    width: 100% !important;
+    max-height: 90dvh;
+    overflow-y: auto;
+    padding: 22px 20px calc(22px + var(--safe-bottom)) !important;
+    animation: pwaSheetSlideIn 0.26s cubic-bezier(0.16, 1, 0.3, 1) !important;
+  }
+
+  .modal > .modal-content::before {
+    content: '';
+    display: block;
+    width: 38px;
+    height: 4px;
+    border-radius: 999px;
+    background: var(--border-focus);
+    margin: -8px auto 14px;
+  }
+
+  /* Full-Screen Native Viewer for File Preview Modal on Mobile */
+  #file-preview-modal > .modal-content {
+    height: 100dvh !important;
+    max-height: 100dvh !important;
+    border-radius: 0 !important;
+    padding: var(--safe-top) 0 var(--safe-bottom) !important;
+  }
+
+  #file-preview-modal > .modal-content::before {
+    display: none !important;
+  }
+
+  /* Larger touch targets for Preview & Download action buttons on mobile cards */
+  .action-btn {
+    width: 38px;
+    height: 38px;
+  }
+}
+
+@media (min-width: 768px) {
+  .pwa-update-toast {
+    bottom: 24px;
+  }
+}

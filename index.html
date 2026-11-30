@@ -1,11 +1,24 @@
 <!DOCTYPE html>
-<html>
+<html lang="th">
 
 <head>
+  <meta charset="UTF-8">
   <base target="_top">
   <title>ระบบคลังไฟล์เอกสารสหกรณ์</title>
-  <!-- Mobile Viewport -->
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <!-- Mobile & Native PWA Viewport (Safe Area Support) -->
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <meta name="theme-color" content="#faf8f5">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="default">
+  <meta name="apple-mobile-web-app-title" content="คลังไฟล์สหกรณ์">
+  <meta name="application-name" content="คลังไฟล์สหกรณ์">
+  <meta name="format-detection" content="telephone=no">
+  <!-- Web App Manifest & Icons -->
+  <link rel="manifest" href="./manifest.webmanifest">
+  <link rel="icon" type="image/png" sizes="32x32" href="./icons/favicon-32.png">
+  <link rel="icon" type="image/svg+xml" href="./icons/icon.svg">
+  <link rel="apple-touch-icon" sizes="180x180" href="./icons/apple-touch-icon.png">
   <!-- Tailwind CSS -->
   <script src="https://cdn.tailwindcss.com"></script>
   <script>
@@ -67,10 +80,12 @@
   <!-- Icons (Lucide) -->
   <script src="https://unpkg.com/lucide@latest"></script>
 
-  <!-- External Design System Stylesheet -->
+  <!-- External Design System & Native PWA Shell Stylesheets -->
   <link rel="stylesheet" href="design-system.css">
+  <link rel="stylesheet" href="pwa-native.css">
   
-  <!-- API CLIENT FOR GITHUB PAGES -->
+  <!-- PWA INSTANT-BOOT STORE & API CLIENT FOR GITHUB PAGES -->
+  <script src="pwa-store.js"></script>
   <script src="api-client.js"></script>
 
   <style>
@@ -560,7 +575,7 @@
     <div class="flex flex-col items-center max-w-sm w-full text-center">
       <!-- โลโก้พร้อมวงแหวนสถานะ -->
       <div class="relative mb-4">
-        <img src="https://cpd.go.th/images/logo_cpd_big.png" alt="โลโก้สหกรณ์" class="w-20 h-20 object-contain drop-shadow-sm">
+        <img src="https://cpd.go.th/images/logo_cpd_big.png" alt="โลโก้สหกรณ์" onerror="this.onerror=null;this.src='./icons/icon-192.png';" class="w-20 h-20 object-contain drop-shadow-sm">
         <div id="loading-spinner-ring" class="absolute -inset-2 border-2 border-accent/20 border-t-accent rounded-full animate-spin"></div>
       </div>
 
@@ -639,7 +654,7 @@
       <nav class="container mx-auto px-4 sm:px-6 lg:px-8">
         <div class="flex items-center justify-between min-h-[80px] py-4">
           <div class="flex items-center">
-            <img src="https://cpd.go.th/images/logo_cpd_big.png" style="width:50px;height:50px;"
+            <img src="https://cpd.go.th/images/logo_cpd_big.png" alt="โลโก้คลังไฟล์สหกรณ์" onerror="this.onerror=null;this.src='./icons/icon-192.png';" style="width:50px;height:50px;"
               class="mr-4 object-contain">
             <a id="brand-logo" class="flex-shrink-0 text-xl font-heading font-bold text-warm-700 tracking-tight">
               คลังไฟล์เอกสารสหกรณ์
@@ -12170,6 +12185,9 @@ function renderUsersTable() {
       tableObserver.observe(document.body, { childList: true, subtree: true });
     });
   </script>
+
+  <!-- Native-like PWA Controller (Bottom Nav, Sheets, Back Router, Pull-to-Refresh, Service Worker) -->
+  <script src="pwa-app.js"></script>
 
 </body>
 
