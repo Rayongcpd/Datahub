@@ -19,6 +19,7 @@
   let deferredInstallPrompt = null;
   let waitingServiceWorker = null;
   let isApplyingPopState = false;
+  let pendingSyntheticPops = 0;
   const pageHistoryStack = ['home'];
 
   function haptic(ms = 8) {
@@ -267,10 +268,33 @@
     if (!backdrop || !backdrop.classList.contains('is-open')) return;
     backdrop.classList.remove('is-open');
     if (!fromPopState && history.state && history.state.pwaSheet) {
-      isApplyingPopState = true;
+      pendingSyntheticPops++;
       history.back();
-      setTimeout(() => { isApplyingPopState = false; }, 120);
     }
+  }
+
+  function navigateFromSheet(pageId, options = {}) {
+    const backdrop = document.getElementById('pwa-sheet-backdrop');
+    if (backdrop) {
+      backdrop.classList.remove('is-open');
+    }
+    const prevPage = typeof appState !== 'undefined' ? appState.currentPage : null;
+    const prevGroupId = typeof appState !== 'undefined' && appState.currentOptions ? appState.currentOptions.groupId : null;
+    const nextGroupId = options && options.groupId ? options.groupId : null;
+    const isSameDestination = prevPage === pageId && (pageId !== 'group' || prevGroupId === nextGroupId);
+
+    if (isSameDestination) {
+      // Same page: pop the sheet history entry cleanly without triggering page-back
+      if (history.state && history.state.pwaSheet) {
+        pendingSyntheticPops++;
+        history.back();
+      }
+      renderPageContent(pageId, options);
+      return;
+    }
+
+    // Different page: renderPageContent wrapper will replaceState over the { pwaSheet: true } entry
+    renderPageContent(pageId, options);
   }
 
   function initSheetSwipeGesture() {
@@ -419,8 +443,7 @@
       body.querySelectorAll('[data-gid]').forEach(btn => {
         btn.addEventListener('click', () => {
           const gid = btn.getAttribute('data-gid');
-          closeBottomSheet();
-          renderPageContent('group', { groupId: gid });
+          navigateFromSheet('group', { groupId: gid });
         });
       });
     });
@@ -453,8 +476,7 @@
       body.querySelectorAll('[data-nav]').forEach(btn => {
         btn.addEventListener('click', () => {
           const target = btn.getAttribute('data-nav');
-          closeBottomSheet();
-          renderPageContent(target);
+          navigateFromSheet(target);
         });
       });
     });
@@ -533,14 +555,17 @@
         handleLogout();
       });
       body.querySelector('#sheet-install-app-btn')?.addEventListener('click', () => {
-        closeBottomSheet();
-        setTimeout(() => openInstallSheet(), 180);
+        if (deferredInstallPrompt) {
+          closeBottomSheet();
+          openInstallSheet();
+        } else {
+          openInstallSheet();
+        }
       });
       body.querySelectorAll('[data-nav]').forEach(btn => {
         btn.addEventListener('click', () => {
           const target = btn.getAttribute('data-nav');
-          closeBottomSheet();
-          renderPageContent(target);
+          navigateFromSheet(target);
         });
       });
     });
@@ -856,12 +881,23 @@
       const origRenderPageContent = window.renderPageContent;
       window.renderPageContent = function (pageId, options) {
         const prevPage = appState.currentPage;
+        const prevOptions = appState.currentOptions;
         const res = origRenderPageContent.apply(this, arguments);
         const nextPage = appState.currentPage;
+        const nextGroupId = options && options.groupId ? options.groupId : null;
+        const prevGroupId = prevOptions && prevOptions.groupId ? prevOptions.groupId : null;
+        const pageChanged = nextPage && (nextPage !== prevPage || (nextPage === 'group' && nextGroupId !== prevGroupId));
 
-        if (!isApplyingPopState && nextPage && nextPage !== prevPage) {
+        if (!isApplyingPopState && pageChanged) {
+          if (prevPage && pageHistoryStack[pageHistoryStack.length - 1] !== prevPage) {
+            pageHistoryStack.push(prevPage);
+          }
           pageHistoryStack.push(nextPage);
-          history.pushState({ pwaPage: nextPage, options: options || {} }, '');
+          if (history.state && history.state.pwaSheet) {
+            history.replaceState({ pwaPage: nextPage, options: options || {} }, '');
+          } else {
+            history.pushState({ pwaPage: nextPage, options: options || {} }, '');
+          }
           window.scrollTo({ top: 0, behavior: 'smooth' });
         }
 
@@ -883,6 +919,20 @@
       };
       window.openPreviewModal._pwaWrapped = true;
     }
+
+    // Wrap closePreviewModal to pop modal history entry cleanly on manual close
+    if (typeof window.closePreviewModal === 'function' && !window.closePreviewModal._pwaWrapped) {
+      const origClosePreview = window.closePreviewModal;
+      window.closePreviewModal = function () {
+        const res = origClosePreview.apply(this, arguments);
+        if (!isApplyingPopState && history.state && history.state.pwaModal === 'file-preview-modal') {
+          pendingSyntheticPops++;
+          history.back();
+        }
+        return res;
+      };
+      window.closePreviewModal._pwaWrapped = true;
+    }
   }
 
   function initPopStateRouter() {
@@ -892,6 +942,10 @@
     }
 
     window.addEventListener('popstate', () => {
+      if (pendingSyntheticPops > 0) {
+        pendingSyntheticPops--;
+        return;
+      }
       isApplyingPopState = true;
       try {
         // 1. Close Native Bottom Sheet if open
