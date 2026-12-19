@@ -8396,38 +8396,47 @@ function renderUsersTable() {
 
     function renderImportLogs() {
       renderAutoImportSummaryLogs();
-      showLoading();
+      const tbody = document.getElementById('import-logs-table-body');
+      if (!tbody) return;
+      tbody.innerHTML = `<tr><td colspan="6" class="text-center py-6 text-warm-500 text-sm">กำลังโหลดข้อมูล...</td></tr>`;
+
       google.script.run
         .withSuccessHandler(response => {
           hideLoading();
-          const tbody = document.getElementById('import-logs-table-body');
-          tbody.innerHTML = '';
-          if (!response.success || !response.data.length) {
-            tbody.innerHTML = `<tr><td colspan="6" class="text-center py-6 text-warm-500">ไม่มีข้อมูล</td></tr>`;
+          if (!response || !response.success || !Array.isArray(response.data) || !response.data.length) {
+            const msg = response && !response.success && response.message ? escapeHtml(response.message) : 'ไม่มีข้อมูล';
+            const cls = response && !response.success ? 'text-brick' : 'text-warm-500';
+            tbody.innerHTML = `<tr><td colspan="6" class="text-center py-6 ${cls} text-sm">${msg}</td></tr>`;
             return;
           }
 
-          response.data.forEach(log => {
-            // log อาจเก็บ CoopID (ตามการแก้ Apps Script) — ดังนั้นหา CoopName จาก appState.allCoops
-            const coopIdFromLog = log.CoopName || log.CoopID || log.CoopID || ''; // ปลอดภัยหลายทาง
-            const coop = appState.allCoops.find(c => c.CoopID === coopIdFromLog);
-            const coopDisplayName = coop ? coop.CoopName : coopIdFromLog || '-';
-
-            const row = `
-     <tr>
-      <td class="px-6 py-4 text-sm">${coopDisplayName}</td>
-      <td class="px-6 py-4 text-sm">${log.GroupName || '-'}</td>
-      <td class="px-6 py-4 text-sm">${log.UserName || '-'}</td>
-      <td class="px-6 py-4 text-sm text-center">${log.FileCount || 0}</td>
-      <td class="px-6 py-4 text-sm">${log.DateImported || ''}</td>
-      <td class="px-6 py-4 text-sm">
-       <a href="${log.FolderUrl}" target="_blank" class="text-accent hover:underline">เปิดโฟลเดอร์</a>
-      </td>
-     </tr>`;
-            tbody.innerHTML += row;
+          const coopMap = new Map();
+          (appState.allCoops || []).forEach(c => {
+            if (c && c.CoopID) coopMap.set(String(c.CoopID), c.CoopName || String(c.CoopID));
           });
+
+          tbody.innerHTML = response.data.map(log => {
+            const coopIdFromLog = String(log.CoopName || log.CoopID || '');
+            const coopDisplayName = coopMap.get(coopIdFromLog) || coopIdFromLog || '-';
+            const safeUrl = log.FolderUrl ? escapeHtml(String(log.FolderUrl)) : '';
+            const linkHtml = safeUrl
+              ? `<a href="${safeUrl}" target="_blank" rel="noopener noreferrer" class="text-accent hover:underline">เปิดโฟลเดอร์</a>`
+              : '-';
+            return `<tr>
+      <td class="px-6 py-4 text-sm">${escapeHtml(coopDisplayName)}</td>
+      <td class="px-6 py-4 text-sm">${escapeHtml(log.GroupName || '-')}</td>
+      <td class="px-6 py-4 text-sm">${escapeHtml(log.UserName || '-')}</td>
+      <td class="px-6 py-4 text-sm text-center">${escapeHtml(String(log.FileCount ?? 0))}</td>
+      <td class="px-6 py-4 text-sm whitespace-nowrap">${escapeHtml(log.DateImported || '')}</td>
+      <td class="px-6 py-4 text-sm">${linkHtml}</td>
+     </tr>`;
+          }).join('');
         })
-        .withFailureHandler(onFailure)
+        .withFailureHandler(err => {
+          hideLoading();
+          const errMsg = escapeHtml((err && err.message) || String(err || 'ไม่สามารถโหลดข้อมูลได้'));
+          tbody.innerHTML = `<tr><td colspan="6" class="text-center py-6 text-brick text-sm">เกิดข้อผิดพลาด: ${errMsg}</td></tr>`;
+        })
         .getImportLogs();
     }
 
@@ -10807,10 +10816,15 @@ function renderUsersTable() {
             return;
           }
           if (response.success) {
-            activityLogData.users = response.data.users || [];
-            activityLogData.dates = response.data.dates || [];
-            renderActivityTimeline();
-            loadActivityDetails({ dateFrom, dateTo, userRole: roleFilter, action: actionFilter });
+            try {
+              activityLogData.users = (response.data && response.data.users) || [];
+              activityLogData.dates = (response.data && response.data.dates) || [];
+              renderActivityTimeline();
+              loadActivityDetails({ dateFrom, dateTo, userRole: roleFilter, action: actionFilter });
+            } catch (renderErr) {
+              console.error(renderErr);
+              hideLoading();
+            }
           } else {
             showToast(response.message || 'เกิดข้อผิดพลาด', 'error');
             hideLoading();
@@ -10833,16 +10847,19 @@ function renderUsersTable() {
             hideLoading();
             return;
           }
-          if (response.success) {
-            activityLogData.detailLogs = response.data || [];
-            // detailLogs loaded
-            activityCurrentPage = 1; // Reset to first page
-            renderActivityDetailTable();
-          } else {
-            // Response not successful
+          try {
+            if (response.success) {
+              activityLogData.detailLogs = response.data || [];
+              // detailLogs loaded
+              activityCurrentPage = 1; // Reset to first page
+              renderActivityDetailTable();
+            }
+          } catch (renderErr) {
+            console.error(renderErr);
+          } finally {
+            hideLoading();
+            if (typeof lucide !== 'undefined') lucide.createIcons();
           }
-          hideLoading();
-          lucide.createIcons();
         })
         .withFailureHandler(err => {
           // Activity logs error
@@ -12837,7 +12854,7 @@ function renderUsersTable() {
           rows.forEach(row => {
             const cells = row.querySelectorAll('td');
             cells.forEach((cell, index) => {
-              if (headers[index]) {
+              if (headers[index] && cell.getAttribute('data-label') !== headers[index]) {
                 cell.setAttribute('data-label', headers[index]);
               }
             });
@@ -12847,7 +12864,8 @@ function renderUsersTable() {
 
       initResponsiveTables();
 
-      // Re-apply when table rows are dynamically rendered
+      // Re-apply when table rows are dynamically rendered (debounced)
+      let tableObserverTimer = null;
       const tableObserver = new MutationObserver((mutations) => {
         let shouldUpdate = false;
         for (const mutation of mutations) {
@@ -12862,7 +12880,8 @@ function renderUsersTable() {
           if (shouldUpdate) break;
         }
         if (shouldUpdate) {
-          initResponsiveTables();
+          clearTimeout(tableObserverTimer);
+          tableObserverTimer = setTimeout(initResponsiveTables, 60);
         }
       });
 

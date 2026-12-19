@@ -3,7 +3,7 @@
  * Caches Local App Shell + External UI CDNs (Tailwind, Fonts, Icons, Charts)
  */
 
-const CACHE_VERSION = 'v1.0.4';
+const CACHE_VERSION = 'v1.0.5';
 const SHELL_CACHE = `datahub-shell-${CACHE_VERSION}`;
 const CDN_CACHE = `datahub-cdn-${CACHE_VERSION}`;
 
