@@ -1401,7 +1401,7 @@
               <div>
                 <label for="auto-import-user" class="block text-sm font-medium text-warm-700 mb-1">ผู้บันทึกเริ่มต้น</label>
                 <select id="auto-import-user" class="border border-warm-200 rounded-md w-full px-3 py-2 text-sm focus:ring-accent focus:border-accent">
-                  <option value="">-- ผู้ดูแลระบบหลักอัตโนมัติ --</option>
+                  <option value="">-- ฝ่ายบริหาร (ค่าเริ่มต้น) --</option>
                 </select>
               </div>
             </div>
@@ -8225,27 +8225,32 @@ function renderUsersTable() {
         select.innerHTML += `<option value="${user.UserID}">${user.FullName} (${user.Role})</option>`;
       });
 
-      // Auto-select user: current value > logged-in user > last selected in localStorage
+      const defaultDeptUser = (appState.allUsers || []).find(u => String(u.FullName || '').trim() === 'ฝ่ายบริหาร')
+        || (appState.allUsers || []).find(u => String(u.FullName || '').includes('ฝ่ายบริหาร'));
+      const lastUser = localStorage.getItem('datahub_last_import_user');
+
+      // Auto-select user: current value > last selected > ฝ่ายบริหาร > logged-in user
       if (currentVal && (appState.allUsers || []).some(u => u.UserID === currentVal)) {
         select.value = currentVal;
+      } else if (lastUser && (appState.allUsers || []).some(u => u.UserID === lastUser)) {
+        select.value = lastUser;
+      } else if (defaultDeptUser) {
+        select.value = defaultDeptUser.UserID;
       } else if (appState.currentUser && (appState.allUsers || []).some(u => u.UserID === appState.currentUser.UserID)) {
         select.value = appState.currentUser.UserID;
-      } else {
-        const lastUser = localStorage.getItem('datahub_last_import_user');
-        if (lastUser && (appState.allUsers || []).some(u => u.UserID === lastUser)) {
-          select.value = lastUser;
-        }
       }
 
       const autoSelect = document.getElementById('auto-import-user');
       if (autoSelect) {
         const autoCurrentVal = autoSelect.value;
-        autoSelect.innerHTML = '<option value="">-- ผู้ดูแลระบบหลักอัตโนมัติ --</option>';
+        autoSelect.innerHTML = '<option value="">-- ฝ่ายบริหาร (ค่าเริ่มต้น) --</option>';
         (appState.allUsers || []).forEach(user => {
           autoSelect.innerHTML += `<option value="${user.UserID}">${user.FullName} (${user.Role})</option>`;
         });
         if (autoCurrentVal && (appState.allUsers || []).some(u => String(u.UserID) === String(autoCurrentVal))) {
           autoSelect.value = autoCurrentVal;
+        } else if (defaultDeptUser) {
+          autoSelect.value = defaultDeptUser.UserID;
         }
       }
     }
@@ -11711,9 +11716,15 @@ function renderUsersTable() {
             hourEl.value = String(config.runHour);
           }
           if (userEl && config) {
-            userEl.value = (config.userId && Array.from(userEl.options).some(opt => String(opt.value) === String(config.userId)))
-              ? String(config.userId)
-              : '';
+            const defaultDeptUser = (appState.allUsers || []).find(u => String(u.FullName || '').trim() === 'ฝ่ายบริหาร')
+              || (appState.allUsers || []).find(u => String(u.FullName || '').includes('ฝ่ายบริหาร'));
+            if (config.userId && Array.from(userEl.options).some(opt => String(opt.value) === String(config.userId))) {
+              userEl.value = String(config.userId);
+            } else if (defaultDeptUser && Array.from(userEl.options).some(opt => String(opt.value) === String(defaultDeptUser.UserID))) {
+              userEl.value = String(defaultDeptUser.UserID);
+            } else {
+              userEl.value = '';
+            }
           }
 
           if (runNowBtn) runNowBtn.disabled = !!isRunning;
