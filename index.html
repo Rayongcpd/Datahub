@@ -1331,6 +1331,104 @@
               </div>
             </div>
           </form>
+
+          <!-- ✅ ตั้งค่าตรวจสอบและนำเข้าข้อมูลรวมอัตโนมัติ (Server-side Trigger) -->
+          <div id="auto-import-settings-panel" class="mt-6 pt-6 border-t border-warm-200">
+            <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
+              <div>
+                <h3 class="text-lg font-semibold text-warm-800 flex items-center gap-2">
+                  ⏰ ตั้งค่าตรวจสอบและนำเข้าข้อมูลรวมอัตโนมัติ
+                </h3>
+                <p class="text-xs text-warm-500 mt-0.5">
+                  ทำงานอัตโนมัติบนเซิร์ฟเวอร์ตามรอบที่กำหนด ใช้โหมดเดียวกับระบบนำเข้าข้อมูลรวมปัจจุบัน (เพิ่มไฟล์ใหม่ + แทนที่เวอร์ชันใหม่) และสรุปผลลง Log
+                </p>
+              </div>
+              <span id="auto-import-status-badge" class="inline-flex items-center px-3 py-1 rounded-full text-xs font-medium bg-warm-100 text-warm-600">
+                กำลังตรวจสอบสถานะ...
+              </span>
+            </div>
+
+            <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4 items-end">
+              <div class="flex items-center h-10">
+                <label class="inline-flex items-center gap-2 cursor-pointer select-none">
+                  <input type="checkbox" id="auto-import-enabled" class="w-4 h-4 rounded border-warm-300 text-accent focus:ring-accent">
+                  <span class="text-sm font-medium text-warm-700">เปิดใช้งานอัตโนมัติ</span>
+                </label>
+              </div>
+
+              <div>
+                <label for="auto-import-interval" class="block text-sm font-medium text-warm-700 mb-1">ความถี่ในการตรวจ</label>
+                <select id="auto-import-interval" class="border border-warm-200 rounded-md w-full px-3 py-2 text-sm focus:ring-accent focus:border-accent">
+                  <option value="2">ทุก 2 วัน</option>
+                  <option value="3" selected>ทุก 3 วัน (แนะนำ)</option>
+                  <option value="5">ทุก 5 วัน</option>
+                  <option value="7">ทุก 7 วัน (สัปดาห์ละครั้ง)</option>
+                  <option value="14">ทุก 14 วัน (2 สัปดาห์ครั้ง)</option>
+                  <option value="30">ทุก 30 วัน (เดือนละครั้ง)</option>
+                </select>
+              </div>
+
+              <div>
+                <label for="auto-import-hour" class="block text-sm font-medium text-warm-700 mb-1">เวลาที่เริ่มทำงาน</label>
+                <select id="auto-import-hour" class="border border-warm-200 rounded-md w-full px-3 py-2 text-sm focus:ring-accent focus:border-accent">
+                  <option value="0">00:00 น.</option>
+                  <option value="1">01:00 น.</option>
+                  <option value="2" selected>02:00 น.</option>
+                  <option value="3">03:00 น.</option>
+                  <option value="4">04:00 น.</option>
+                  <option value="5">05:00 น.</option>
+                  <option value="6">06:00 น.</option>
+                  <option value="7">07:00 น.</option>
+                  <option value="8">08:00 น.</option>
+                  <option value="9">09:00 น.</option>
+                  <option value="10">10:00 น.</option>
+                  <option value="11">11:00 น.</option>
+                  <option value="12">12:00 น.</option>
+                  <option value="13">13:00 น.</option>
+                  <option value="14">14:00 น.</option>
+                  <option value="15">15:00 น.</option>
+                  <option value="16">16:00 น.</option>
+                  <option value="17">17:00 น.</option>
+                  <option value="18">18:00 น.</option>
+                  <option value="19">19:00 น.</option>
+                  <option value="20">20:00 น.</option>
+                  <option value="21">21:00 น.</option>
+                  <option value="22">22:00 น.</option>
+                  <option value="23">23:00 น.</option>
+                </select>
+              </div>
+
+              <div>
+                <label for="auto-import-user" class="block text-sm font-medium text-warm-700 mb-1">ผู้บันทึกเริ่มต้น</label>
+                <select id="auto-import-user" class="border border-warm-200 rounded-md w-full px-3 py-2 text-sm focus:ring-accent focus:border-accent">
+                  <option value="">-- ผู้ดูแลระบบหลักอัตโนมัติ --</option>
+                </select>
+              </div>
+            </div>
+
+            <div id="auto-import-live-status" class="mt-4 p-3 rounded-lg bg-warm-50 border border-warm-200 text-xs text-warm-600">
+              กดเปิดฟอร์มเพื่อโหลดสถานะการทำงานอัตโนมัติล่าสุด
+            </div>
+
+            <div class="mt-4 flex flex-wrap justify-end gap-2">
+              <button type="button" id="auto-import-refresh-btn" onclick="loadAutoBulkImportSettings(false)"
+                class="bg-warm-100 text-warm-700 border border-warm-200 px-4 py-2 rounded-md text-sm hover:bg-warm-200 transition-colors">
+                🔄 รีเฟรชสถานะ
+              </button>
+              <button type="button" id="auto-import-save-btn" onclick="saveAutoBulkImportConfig()"
+                class="bg-accent text-white px-5 py-2 rounded-md text-sm hover:bg-accent-hover transition-colors">
+                💾 บันทึกการตั้งค่าอัตโนมัติ
+              </button>
+              <button type="button" id="auto-import-run-now-btn" onclick="runAutoBulkImportNow()"
+                class="bg-sage text-white px-5 py-2 rounded-md text-sm hover:bg-sage/90 transition-colors">
+                ▶️ สั่งรันอัตโนมัติเดี๋ยวนี้
+              </button>
+              <button type="button" onclick="renderPageContent('admin-import-logs')"
+                class="bg-white text-warm-700 border border-warm-200 px-4 py-2 rounded-md text-sm hover:bg-warm-50 transition-colors">
+                📜 ดู Log สรุปทั้งหมด
+              </button>
+            </div>
+          </div>
         </div>
 
         <!-- ✅ ช่องค้นหาและกรอง -->
@@ -1383,8 +1481,37 @@
 
       <!-- Page: Admin Import Logs -->
       <div id="page-admin-import-logs" class="page">
-        <h1 class="text-3xl font-bold mb-6">📜 ประวัติการนำเข้าไฟล์</h1>
+        <div class="flex flex-wrap items-center justify-between gap-3 mb-6">
+          <h1 class="text-3xl font-bold">📜 ประวัติการนำเข้าไฟล์</h1>
+          <button type="button" onclick="renderImportLogs()"
+            class="bg-warm-100 text-warm-700 border border-warm-200 px-4 py-2 rounded-md text-sm hover:bg-warm-200 transition-colors">
+            🔄 รีเฟรช
+          </button>
+        </div>
+
+        <!-- ✅ สรุปประวัติการทำงานอัตโนมัติ -->
+        <div class="bg-white p-6 rounded-lg border border-warm-200 card-hover overflow-x-auto mb-6">
+          <h2 class="text-lg font-semibold text-warm-800 mb-3">🤖 สรุปประวัติการตรวจสอบและนำเข้าข้อมูลรวมอัตโนมัติ</h2>
+          <table class="min-w-full divide-y divide-warm-200">
+            <thead class="bg-warm-50">
+              <tr>
+                <th class="px-4 py-3 text-left text-xs font-medium text-warm-500 uppercase tracking-wider">วัน-เวลา (เริ่ม / เสร็จ)</th>
+                <th class="px-4 py-3 text-left text-xs font-medium text-warm-500 uppercase tracking-wider">ประเภท</th>
+                <th class="px-4 py-3 text-left text-xs font-medium text-warm-500 uppercase tracking-wider">สถานะ</th>
+                <th class="px-4 py-3 text-left text-xs font-medium text-warm-500 uppercase tracking-wider">สหกรณ์</th>
+                <th class="px-4 py-3 text-left text-xs font-medium text-warm-500 uppercase tracking-wider">ไฟล์</th>
+                <th class="px-4 py-3 text-left text-xs font-medium text-warm-500 uppercase tracking-wider">ผู้บันทึก</th>
+                <th class="px-4 py-3 text-left text-xs font-medium text-warm-500 uppercase tracking-wider">รายละเอียดสรุป</th>
+              </tr>
+            </thead>
+            <tbody id="auto-import-logs-table-body" class="bg-white divide-y divide-warm-200">
+              <tr><td colspan="7" class="text-center py-4 text-warm-500 text-sm">กำลังโหลดข้อมูล...</td></tr>
+            </tbody>
+          </table>
+        </div>
+
         <div class="bg-white p-6 rounded-lg border border-warm-200 card-hover overflow-x-auto">
+          <h2 class="text-lg font-semibold text-warm-800 mb-3">📁 ประวัติการนำเข้าไฟล์รายสหกรณ์ (ImportLogs)</h2>
           <table class="min-w-full divide-y divide-warm-200">
             <thead class="bg-warm-50">
               <tr>
@@ -8109,6 +8236,18 @@ function renderUsersTable() {
           select.value = lastUser;
         }
       }
+
+      const autoSelect = document.getElementById('auto-import-user');
+      if (autoSelect) {
+        const autoCurrentVal = autoSelect.value;
+        autoSelect.innerHTML = '<option value="">-- ผู้ดูแลระบบหลักอัตโนมัติ --</option>';
+        (appState.allUsers || []).forEach(user => {
+          autoSelect.innerHTML += `<option value="${user.UserID}">${user.FullName} (${user.Role})</option>`;
+        });
+        if (autoCurrentVal && (appState.allUsers || []).some(u => String(u.UserID) === String(autoCurrentVal))) {
+          autoSelect.value = autoCurrentVal;
+        }
+      }
     }
 
     document.addEventListener('DOMContentLoaded', () => {
@@ -8251,6 +8390,7 @@ function renderUsersTable() {
 
 
     function renderImportLogs() {
+      renderAutoImportSummaryLogs();
       showLoading();
       google.script.run
         .withSuccessHandler(response => {
@@ -10530,9 +10670,13 @@ function renderUsersTable() {
       if (toggleBtn && formContainer) {
         toggleBtn.addEventListener('click', () => {
           formContainer.classList.toggle('hidden');
-          toggleBtn.textContent = formContainer.classList.contains('hidden')
-            ? '📂 เปิดฟอร์มนำเข้าไฟล์'
-            : '❌ ปิดฟอร์มนำเข้า';
+          const isOpen = !formContainer.classList.contains('hidden');
+          toggleBtn.textContent = isOpen
+            ? '❌ ปิดฟอร์มนำเข้า'
+            : '📂 เปิดฟอร์มนำเข้าไฟล์';
+          if (isOpen && appState.currentUser && appState.currentUser.Role === 'admin') {
+            loadAutoBulkImportSettings(true);
+          }
         });
       }
     });
@@ -11518,6 +11662,280 @@ function renderUsersTable() {
       }).then(() => {
         google.script.run.withSuccessHandler(onInitialDataSuccess).getInitialData();
       });
+    }
+
+    // =================================================================
+    // AUTO BULK IMPORT SETTINGS & SUMMARY LOGS (Server-side Trigger)
+    // =================================================================
+    function loadAutoBulkImportSettings(silent = false) {
+      if (!appState.currentUser || appState.currentUser.Role !== 'admin') return;
+      const badgeEl = document.getElementById('auto-import-status-badge');
+      const liveEl = document.getElementById('auto-import-live-status');
+      if (badgeEl && !silent) {
+        badgeEl.className = 'inline-flex items-center px-3 py-1 rounded-full text-xs font-medium bg-warm-100 text-warm-600';
+        badgeEl.textContent = 'กำลังโหลดสถานะ...';
+      }
+
+      google.script.run
+        .withSuccessHandler(res => {
+          if (!res || !res.success) {
+            if (liveEl) {
+              liveEl.innerHTML = `<span class="text-brick">ไม่สามารถโหลดสถานะได้: ${escapeHtml((res && res.message) || 'ไม่ทราบสาเหตุ')}</span>`;
+            }
+            if (badgeEl) {
+              badgeEl.className = 'inline-flex items-center px-3 py-1 rounded-full text-xs font-medium bg-brick/10 text-brick';
+              badgeEl.textContent = 'โหลดสถานะไม่สำเร็จ';
+            }
+            return;
+          }
+
+          const { config, activeTriggerExists, isRunning, runningState, lastRun } = res.data || {};
+          const enabledEl = document.getElementById('auto-import-enabled');
+          const intervalEl = document.getElementById('auto-import-interval');
+          const hourEl = document.getElementById('auto-import-hour');
+          const userEl = document.getElementById('auto-import-user');
+          const runNowBtn = document.getElementById('auto-import-run-now-btn');
+
+          if (enabledEl && config) enabledEl.checked = !!config.enabled;
+          if (intervalEl && config && config.intervalDays) {
+            const valStr = String(config.intervalDays);
+            if (!Array.from(intervalEl.options).some(opt => opt.value === valStr)) {
+              const customOpt = document.createElement('option');
+              customOpt.value = valStr;
+              customOpt.textContent = `ทุก ${valStr} วัน`;
+              intervalEl.appendChild(customOpt);
+            }
+            intervalEl.value = valStr;
+          }
+          if (hourEl && config && typeof config.runHour !== 'undefined') {
+            hourEl.value = String(config.runHour);
+          }
+          if (userEl && config) {
+            userEl.value = (config.userId && Array.from(userEl.options).some(opt => String(opt.value) === String(config.userId)))
+              ? String(config.userId)
+              : '';
+          }
+
+          if (runNowBtn) runNowBtn.disabled = !!isRunning;
+
+          if (badgeEl) {
+            if (isRunning) {
+              badgeEl.className = 'inline-flex items-center px-3 py-1 rounded-full text-xs font-medium bg-amber-100 text-amber-800';
+              badgeEl.textContent = '⏳ กำลังทำงานเบื้องหลัง';
+            } else if (config && config.enabled && activeTriggerExists) {
+              badgeEl.className = 'inline-flex items-center px-3 py-1 rounded-full text-xs font-medium bg-sage/20 text-sage';
+              badgeEl.textContent = `🟢 เปิดใช้งาน (ทุก ${config.intervalDays} วัน เวลา ${String(config.runHour).padStart(2, '0')}:00 น.)`;
+            } else if (config && config.enabled && !activeTriggerExists) {
+              badgeEl.className = 'inline-flex items-center px-3 py-1 rounded-full text-xs font-medium bg-amber-100 text-amber-800';
+              badgeEl.textContent = '⚠️ ยังไม่พบ Trigger (กดบันทึกอีกครั้ง)';
+            } else {
+              badgeEl.className = 'inline-flex items-center px-3 py-1 rounded-full text-xs font-medium bg-warm-100 text-warm-600';
+              badgeEl.textContent = '⚪ ปิดใช้งานอยู่';
+            }
+          }
+
+          if (liveEl) {
+            if (isRunning && runningState) {
+              liveEl.innerHTML = `
+                <div class="flex flex-wrap items-center justify-between gap-2">
+                  <div>
+                    <p class="font-semibold text-amber-800">กำลังตรวจสอบและนำเข้าเบื้องหลัง (${runningState.triggerType === 'manual' ? 'สั่งรันเอง' : 'ตามตาราง'})</p>
+                    <p class="text-warm-600 mt-0.5">
+                      เริ่มเมื่อ: ${escapeHtml(runningState.startedAt || '-')} |
+                      ตรวจแล้ว: <b>${runningState.checkedCoops || 0}/${runningState.totalCoops || 0}</b> สหกรณ์ |
+                      ไฟล์ใหม่: <b>${runningState.newFiles || 0}</b> |
+                      อัปเดต: <b>${runningState.updatedFiles || 0}</b>${runningState.failedCount ? ` | ขัดข้อง: <b class="text-brick">${runningState.failedCount}</b>` : ''}
+                    </p>
+                  </div>
+                  <button type="button" onclick="cancelAutoBulkImportRun()"
+                    class="bg-brick/10 text-brick border border-brick/20 px-3 py-1.5 rounded-md text-xs font-medium hover:bg-brick/20 transition-colors">
+                    ⏹️ หยุดรอบนี้
+                  </button>
+                </div>
+              `;
+            } else if (lastRun) {
+              const statusMap = {
+                completed: { label: 'สำเร็จ', cls: 'text-sage' },
+                completed_with_errors: { label: 'สำเร็จ (มีบางรายการขัดข้อง)', cls: 'text-amber-700' },
+                failed: { label: 'ล้มเหลว', cls: 'text-brick' },
+                cancelled: { label: 'ยกเลิก', cls: 'text-warm-500' }
+              };
+              const st = statusMap[lastRun.Status] || { label: lastRun.Status || '-', cls: 'text-warm-600' };
+              liveEl.innerHTML = `
+                <div>
+                  <span class="font-semibold text-warm-700">ผลรันล่าสุด:</span>
+                  <span class="font-semibold ${st.cls}">${escapeHtml(st.label)}</span>
+                  <span class="text-warm-500"> (${escapeHtml(lastRun.FinishedAt || lastRun.StartedAt || '-')})</span>
+                  <p class="text-warm-600 mt-1">${escapeHtml(lastRun.Summary || '-')}</p>
+                </div>
+              `;
+            } else {
+              liveEl.innerHTML = '<span class="text-warm-500">ยังไม่มีประวัติการรันตรวจสอบและนำเข้าข้อมูลรวมอัตโนมัติ</span>';
+            }
+          }
+        })
+        .withFailureHandler(err => {
+          if (liveEl) {
+            liveEl.innerHTML = `<span class="text-brick">ไม่สามารถเชื่อมต่อเพื่อโหลดสถานะได้: ${escapeHtml((err && err.message) || String(err))}</span>`;
+          }
+          if (!silent) showToast('ไม่สามารถโหลดสถานะ Auto Import ได้', 'error');
+        })
+        .getAutoBulkImportSettings(appState.currentUser.UserID);
+    }
+
+    function saveAutoBulkImportConfig() {
+      if (!appState.currentUser || appState.currentUser.Role !== 'admin') return;
+      const settings = {
+        enabled: !!document.getElementById('auto-import-enabled')?.checked,
+        intervalDays: parseInt(document.getElementById('auto-import-interval')?.value || '3', 10),
+        runHour: parseInt(document.getElementById('auto-import-hour')?.value || '2', 10),
+        userId: document.getElementById('auto-import-user')?.value || ''
+      };
+
+      const saveBtn = document.getElementById('auto-import-save-btn');
+      const originalText = saveBtn ? saveBtn.innerHTML : '';
+      if (saveBtn) {
+        saveBtn.disabled = true;
+        saveBtn.textContent = 'กำลังบันทึก...';
+      }
+
+      google.script.run
+        .withSuccessHandler(res => {
+          if (saveBtn) {
+            saveBtn.disabled = false;
+            saveBtn.innerHTML = originalText;
+          }
+          if (res && res.success) {
+            showToast(res.message || 'บันทึกการตั้งค่าเรียบร้อยแล้ว', 'success');
+            loadAutoBulkImportSettings(true);
+          } else {
+            Swal.fire('ไม่สำเร็จ', (res && res.message) || 'ไม่สามารถบันทึกการตั้งค่าได้', 'error');
+          }
+        })
+        .withFailureHandler(err => {
+          if (saveBtn) {
+            saveBtn.disabled = false;
+            saveBtn.innerHTML = originalText;
+          }
+          Swal.fire('เกิดข้อผิดพลาด', (err && err.message) || String(err), 'error');
+        })
+        .saveAutoBulkImportSettings(settings, appState.currentUser.UserID);
+    }
+
+    function runAutoBulkImportNow() {
+      if (!appState.currentUser || appState.currentUser.Role !== 'admin') return;
+      Swal.fire({
+        title: 'สั่งรันตรวจสอบและนำเข้าอัตโนมัติ?',
+        text: 'ระบบจะทำงานเบื้องหลังบนเซิร์ฟเวอร์ (เพิ่มไฟล์ใหม่ + แทนที่เวอร์ชันใหม่) และสรุปผลลง Log โดยคุณสามารถปิดหน้าเว็บได้',
+        icon: 'question',
+        showCancelButton: true,
+        confirmButtonText: '▶️ เริ่มทำงานเลย',
+        cancelButtonText: 'ยกเลิก'
+      }).then(result => {
+        if (!result.isConfirmed) return;
+        google.script.run
+          .withSuccessHandler(res => {
+            if (res && res.success) {
+              Swal.fire('เริ่มทำงานแล้ว', res.message || 'ระบบเริ่มตรวจสอบและนำเข้าเบื้องหลังแล้ว', 'success');
+              loadAutoBulkImportSettings(true);
+            } else {
+              Swal.fire('ไม่สามารถเริ่มทำงานได้', (res && res.message) || 'กรุณาลองใหม่อีกครั้ง', 'warning');
+            }
+          })
+          .withFailureHandler(err => {
+            Swal.fire('เกิดข้อผิดพลาด', (err && err.message) || String(err), 'error');
+          })
+          .triggerAutoBulkImportNow(appState.currentUser.UserID);
+      });
+    }
+
+    function cancelAutoBulkImportRun() {
+      if (!appState.currentUser || appState.currentUser.Role !== 'admin') return;
+      Swal.fire({
+        title: 'หยุดรอบการทำงานอัตโนมัติ?',
+        text: 'รายการที่นำเข้าแล้วจะยังคงอยู่ และระบบจะบันทึกสรุปเท่าที่ดำเนินการเสร็จลง Log',
+        icon: 'warning',
+        showCancelButton: true,
+        confirmButtonText: '⏹️ ยืนยันหยุด',
+        confirmButtonColor: '#b45348',
+        cancelButtonText: 'ยกเลิก'
+      }).then(result => {
+        if (!result.isConfirmed) return;
+        google.script.run
+          .withSuccessHandler(res => {
+            if (res && res.success) {
+              showToast(res.message || 'หยุดการทำงานแล้ว', 'success');
+              loadAutoBulkImportSettings(true);
+            } else {
+              Swal.fire('ไม่สำเร็จ', (res && res.message) || 'ไม่สามารถหยุดรอบนี้ได้', 'error');
+            }
+          })
+          .withFailureHandler(err => {
+            Swal.fire('เกิดข้อผิดพลาด', (err && err.message) || String(err), 'error');
+          })
+          .cancelAutoBulkImport(appState.currentUser.UserID);
+      });
+    }
+
+    function renderAutoImportSummaryLogs() {
+      const tbody = document.getElementById('auto-import-logs-table-body');
+      if (!tbody) return;
+      if (!appState.currentUser || appState.currentUser.Role !== 'admin') {
+        tbody.innerHTML = '<tr><td colspan="7" class="text-center py-4 text-warm-500 text-sm">เฉพาะผู้ดูแลระบบเท่านั้น</td></tr>';
+        return;
+      }
+
+      tbody.innerHTML = '<tr><td colspan="7" class="text-center py-4 text-warm-500 text-sm">กำลังโหลดข้อมูล...</td></tr>';
+
+      google.script.run
+        .withSuccessHandler(res => {
+          if (!res || !res.success) {
+            tbody.innerHTML = `<tr><td colspan="7" class="text-center py-4 text-brick text-sm">${escapeHtml((res && res.message) || 'ไม่สามารถโหลด Log สรุปอัตโนมัติได้')}</td></tr>`;
+            return;
+          }
+          const rows = res.data || [];
+          if (!rows.length) {
+            tbody.innerHTML = '<tr><td colspan="7" class="text-center py-6 text-warm-500 text-sm">ยังไม่มีประวัติการรันอัตโนมัติ</td></tr>';
+            return;
+          }
+
+          const statusBadges = {
+            completed: '<span class="inline-flex px-2 py-0.5 rounded-full text-xs font-medium bg-sage/20 text-sage">สำเร็จ</span>',
+            completed_with_errors: '<span class="inline-flex px-2 py-0.5 rounded-full text-xs font-medium bg-amber-100 text-amber-800">สำเร็จ (มีข้อขัดข้อง)</span>',
+            failed: '<span class="inline-flex px-2 py-0.5 rounded-full text-xs font-medium bg-brick/10 text-brick">ล้มเหลว</span>',
+            cancelled: '<span class="inline-flex px-2 py-0.5 rounded-full text-xs font-medium bg-warm-100 text-warm-600">ยกเลิก</span>'
+          };
+
+          tbody.innerHTML = rows.map(log => {
+            const triggerLabel = log.TriggerType === 'manual' ? 'สั่งรันเอง' : 'ตามตาราง';
+            const badgeHtml = statusBadges[log.Status] || `<span class="inline-flex px-2 py-0.5 rounded-full text-xs font-medium bg-warm-100 text-warm-600">${escapeHtml(log.Status || '-')}</span>`;
+            return `
+              <tr class="hover:bg-warm-50/50">
+                <td class="px-4 py-3 text-xs text-warm-700 whitespace-nowrap">
+                  <div>เริ่ม: ${escapeHtml(log.StartedAt || '-')}</div>
+                  <div class="text-warm-500">เสร็จ: ${escapeHtml(log.FinishedAt || '-')}</div>
+                </td>
+                <td class="px-4 py-3 text-xs text-warm-700 whitespace-nowrap">${triggerLabel}</td>
+                <td class="px-4 py-3 text-xs whitespace-nowrap">${badgeHtml}</td>
+                <td class="px-4 py-3 text-xs text-warm-700 whitespace-nowrap">
+                  <div>ตรวจ: <b>${escapeHtml(String(log.CheckedCoops ?? 0))}/${escapeHtml(String(log.TotalCoops ?? 0))}</b></div>
+                  <div class="text-warm-500">นำเข้า: ${escapeHtml(String(log.ImportedCoops ?? 0))}${Number(log.FailedCoops) > 0 ? ` | ขัดข้อง: <span class="text-brick font-medium">${escapeHtml(String(log.FailedCoops))}</span>` : ''}</div>
+                </td>
+                <td class="px-4 py-3 text-xs text-warm-700 whitespace-nowrap">
+                  <span class="text-sage font-medium">🟢 ${escapeHtml(String(log.NewFiles ?? 0))}</span> ·
+                  <span class="text-warning font-medium">🔄 ${escapeHtml(String(log.UpdatedFiles ?? 0))}</span> ·
+                  <span class="text-warm-500">⚪ ${escapeHtml(String(log.ExistingFiles ?? 0))}</span>
+                </td>
+                <td class="px-4 py-3 text-xs text-warm-700 whitespace-nowrap">${escapeHtml(log.UserName || '-')}</td>
+                <td class="px-4 py-3 text-xs text-warm-600 max-w-md">${escapeHtml(log.Summary || '-')}</td>
+              </tr>
+            `;
+          }).join('');
+        })
+        .withFailureHandler(err => {
+          tbody.innerHTML = `<tr><td colspan="7" class="text-center py-4 text-brick text-sm">${escapeHtml((err && err.message) || String(err))}</td></tr>`;
+        })
+        .getAutoBulkImportLogs(appState.currentUser.UserID, 50);
     }
 
     // =================================================================

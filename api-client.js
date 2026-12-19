@@ -129,7 +129,7 @@ async function performNetworkAPI(action, params = {}, options = {}) {
                 } else if (
                     data.success &&
                     window.DatahubStore &&
-                    !['login', 'previewFile', 'getFileForPrint', 'incrementVisitorCount', 'incrementDownload', 'recordDownloadAndGetFileUrl', 'getImportProgress'].includes(action)
+                    !['login', 'previewFile', 'getFileForPrint', 'incrementVisitorCount', 'incrementDownload', 'recordDownloadAndGetFileUrl', 'getImportProgress', 'getAutoBulkImportSettings', 'getAutoBulkImportLogs'].includes(action)
                 ) {
                     // หลังการเพิ่ม/แก้ไข/ลบข้อมูลสำเร็จ ให้อัปเดตแคชหลักเบื้องหลังอัตโนมัติ
                     setTimeout(() => {
@@ -717,6 +717,21 @@ if (!isNativeGAS) {
                                     break;
                                 case 'getActivityLogs':
                                     params = { filters: args[0] };
+                                    break;
+                                case 'getAutoBulkImportSettings':
+                                    params = { callerId: args[0] };
+                                    break;
+                                case 'saveAutoBulkImportSettings':
+                                    params = { settings: args[0], callerId: args[1] };
+                                    break;
+                                case 'triggerAutoBulkImportNow':
+                                    params = { callerId: args[0] };
+                                    break;
+                                case 'cancelAutoBulkImport':
+                                    params = { callerId: args[0] };
+                                    break;
+                                case 'getAutoBulkImportLogs':
+                                    params = { callerId: args[0], limit: args[1] };
                                     break;
                                 default:
                                     if (args.length > 0) {
