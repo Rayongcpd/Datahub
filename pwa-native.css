@@ -76,11 +76,12 @@ button:active:not(:disabled),
   padding: 4px 10px;
   border-radius: 999px;
   font-size: 0.72rem;
-  font-weight: 600;
-  background: var(--bg-muted);
+  font-weight: 500;
+  background: transparent;
   color: var(--text-secondary);
   border: 1px solid var(--border-subtle);
-  transition: opacity 0.25s ease, transform 0.25s ease;
+  white-space: nowrap;
+  transition: opacity 0.25s ease, transform 0.25s ease, border-color 0.2s ease;
 }
 
 .pwa-sync-chip.is-hidden {
@@ -105,25 +106,27 @@ button:active:not(:disabled),
   50% { opacity: 0.35; transform: scale(0.82); }
 }
 
-/* Header Install Pill Button */
+/* Header Install Outline Utility Button */
 .pwa-install-header-btn {
   display: none;
   align-items: center;
   gap: 6px;
-  padding: 6px 12px;
-  border-radius: 999px;
+  padding: 6px 11px;
+  border-radius: 8px;
   font-size: 0.78rem;
-  font-weight: 600;
-  background: var(--accent-muted);
-  color: var(--accent);
-  border: 1px solid rgba(194, 123, 83, 0.28);
+  font-weight: 500;
+  background: transparent;
+  color: var(--text-secondary);
+  border: 1px solid var(--border-subtle);
   cursor: pointer;
+  white-space: nowrap;
   transition: all 0.2s ease;
 }
 
 .pwa-install-header-btn:hover {
-  background: var(--accent);
-  color: #ffffff;
+  background: var(--accent-muted);
+  color: var(--accent);
+  border-color: rgba(194, 123, 83, 0.45);
 }
 
 .pwa-install-header-btn.is-available {
@@ -339,11 +342,18 @@ button:active:not(:disabled),
   }
 
   #brand-logo {
-    font-size: 1rem !important;
-    max-width: 175px;
+    max-width: 185px;
+  }
+
+  .brand-title {
+    font-size: 0.96rem !important;
     white-space: nowrap;
     overflow: hidden;
     text-overflow: ellipsis;
+  }
+
+  .brand-subtitle {
+    display: none !important;
   }
 
   /* Hide legacy hamburger menu once Native Bottom Tab Bar is initialized */
@@ -381,9 +391,9 @@ button:active:not(:disabled),
     align-items: center;
     justify-content: center;
     gap: 6px;
-    height: 42px;
+    height: 40px;
     padding: 0 14px;
-    border-radius: 10px;
+    border-radius: 9px;
     border: 1px solid var(--border-subtle);
     background: var(--bg-elevated);
     color: var(--text-primary);

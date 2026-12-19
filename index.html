@@ -648,43 +648,43 @@
 
 
   <!-- Main Container -->
-  <div id="app" class="min-h-screen">
+  <div id="app" class="min-h-screen flex flex-col">
     <!-- Header -->
     <header class="glass-header border-b border-warm-200 sticky top-0 z-40">
       <nav class="container mx-auto px-4 sm:px-6 lg:px-8">
-        <div class="flex items-center justify-between min-h-[80px] py-4">
-          <div class="flex items-center">
-            <img src="https://cpd.go.th/images/logo_cpd_big.png" alt="โลโก้คลังไฟล์สหกรณ์" onerror="this.onerror=null;this.src='./icons/icon-192.png';" style="width:50px;height:50px;"
-              class="mr-4 object-contain">
-            <a id="brand-logo" class="flex-shrink-0 text-xl font-heading font-bold text-warm-700 tracking-tight">
-              คลังไฟล์เอกสารสหกรณ์
+        <div class="flex items-center justify-between min-h-[72px] py-3 gap-4">
+          <div class="flex items-center min-w-0">
+            <img src="https://cpd.go.th/images/logo_cpd_big.png" alt="โลโก้กรมส่งเสริมสหกรณ์" onerror="this.onerror=null;this.src='./icons/icon-192.png';" style="width:44px;height:44px;"
+              class="mr-3.5 object-contain flex-shrink-0">
+            <a id="brand-logo" href="#" class="brand-lockup flex-shrink-0" title="กลับหน้าหลัก">
+              <span class="brand-title">คลังไฟล์เอกสารสหกรณ์</span>
+              <span class="brand-subtitle">สำนักงานสหกรณ์จังหวัดระยอง</span>
             </a>
             <div class="hidden md:block">
-              <div id="main-menu" class="ml-10 flex items-center space-x-6">
+              <div id="main-menu" class="ml-8 flex items-center gap-1">
                 <!-- Menu items will be injected here -->
-                <a href="#"
-                  class="text-warm-700 hover:text-accent font-medium px-1 py-2 text-sm font-medium transition-all duration-200 relative group">
+                <a href="#" data-page="home"
+                  class="nav-link active-menu px-3 py-2 rounded-lg text-sm font-medium transition-colors duration-200">
                   หน้าแรก
-                  <span class="absolute bottom-0 left-0 w-0 h-0.5 bg-accent transition-all duration-200 group-hover:w-full"></span>
                 </a>
                 <a href="#"
-                  class="text-warm-700 hover:text-accent font-medium px-1 py-2 text-sm font-medium transition-all duration-200 relative group">
+                  class="nav-link px-3 py-2 rounded-lg text-sm font-medium transition-colors duration-200">
                   กลุ่มงาน
-                  <span class="absolute bottom-0 left-0 w-0 h-0.5 bg-accent transition-all duration-200 group-hover:w-full"></span>
                 </a>
               </div>
             </div>
           </div>
-          <div class="flex items-center space-x-2">
+          <div class="flex items-center gap-2 flex-shrink-0">
             <!-- Theme Toggle Button -->
-            <button id="theme-toggle-btn" class="p-2 rounded-full text-warm-600 hover:text-accent hover:bg-warm-100 transition-all duration-200 focus:outline-none" title="เปลี่ยนธีม">
-              <i data-lucide="moon" class="w-5 h-5"></i>
+            <button id="theme-toggle-btn" type="button" class="header-icon-btn focus:outline-none" title="เปลี่ยนธีม" aria-label="เปลี่ยนธีม">
+              <i data-lucide="moon" class="w-4 h-4"></i>
             </button>
+            <span class="header-divider hidden md:block" aria-hidden="true"></span>
             <div class="hidden md:block">
-              <div id="auth-buttons" class="ml-4 flex items-center md:ml-6">
+              <div id="auth-buttons" class="flex items-center gap-2">
                 <!-- Login/Logout button here -->
-                <button
-                  class="bg-accent text-white px-5 py-2.5 rounded-md hover:bg-accent-hover focus:outline-none focus:ring-4 focus:ring-accent/20 transition-all duration-200 flex items-center space-x-2 shadow-sm font-medium">
+                <button id="login-btn" type="button"
+                  class="bg-accent text-white px-4 py-2 rounded-lg text-sm hover:bg-accent-hover focus:outline-none focus:ring-4 focus:ring-accent/20 transition-all duration-200 inline-flex items-center gap-2 shadow-sm font-medium whitespace-nowrap">
                   <i data-lucide="log-in" class="w-4 h-4"></i>
                   <span>เข้าสู่ระบบ</span>
                 </button>
@@ -737,95 +737,146 @@
     </header>
 
     <!-- Main Content -->
-    <main class="container mx-auto px-4 sm:px-6 lg:px-8 py-8">
+    <main class="container mx-auto px-4 sm:px-6 lg:px-8 py-6 md:py-8 flex-1">
       <!-- Page: Home -->
       <div id="page-home" class="page active">
         <!-- Dashboard cards -->
         <div id="home-dashboard" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6 mb-8">
           <!-- Dashboard cards will be injected here -->
         </div>
-        <!-- Table and filters -->
-        <div class="bg-white p-6 rounded-lg border border-warm-200 card-hover">
-          <div class="flex flex-col md:flex-row justify-between items-center mb-4 gap-4">
-            <h2 class="text-xl font-semibold">รายการไฟล์ทั้งหมด</h2>
-            <div class="flex flex-col md:flex-row items-center gap-4 w-full md:w-auto">
-              <input id="home-search-input" type="text" placeholder="ค้นหาด้วยชื่อเรื่อง..."
-                class="form-input w-full md:w-64 px-4 py-2 border border-warm-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-accent/30 bg-warm-50 text-warm-700 placeholder-warm-400">
-              <select id="home-group-filter"
-                class="form-select w-full md:w-64 px-4 py-2 border border-warm-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-accent/30 bg-warm-50 text-warm-700">
-                <!-- Group options will be injected here -->
-              </select>
-              <select id="home-type-filter"
-                class="form-select w-full md:w-64 px-4 py-2 border border-warm-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-accent/30 bg-warm-50 text-warm-700"></select>
-              <!-- ✅ เพิ่ม -->
+        <!-- Compact Official Context Bar -->
+        <div id="home-context-bar" class="page-context-bar mb-5">
+          <div>
+            <p class="page-context-eyebrow">ศูนย์บริการข้อมูลเอกสารออนไลน์</p>
+            <h1 class="page-context-heading">คลังเอกสารเผยแพร่สำนักงานสหกรณ์จังหวัดระยอง</h1>
+          </div>
+          <div class="page-context-stats" aria-label="สรุปข้อมูลคลังเอกสาร">
+            <div class="context-stat-item">
+              <span id="home-stat-total-files" class="context-stat-value">-</span>
+              <span>รายการเอกสาร</span>
+            </div>
+            <span class="context-stat-sep hidden sm:inline-block" aria-hidden="true"></span>
+            <div class="context-stat-item">
+              <span id="home-stat-total-groups" class="context-stat-value">-</span>
+              <span>กลุ่มงาน</span>
+            </div>
+            <span class="context-stat-sep hidden sm:inline-block" aria-hidden="true"></span>
+            <div class="context-stat-item">
+              <span id="home-stat-total-types" class="context-stat-value">-</span>
+              <span>ประเภทเอกสาร</span>
             </div>
           </div>
-          <div class="overflow-x-auto">
-            <table class="min-w-full divide-y divide-warm-200">
-              <thead class="bg-warm-50">
-                <tr>
-                  <th
-                    class="px-6 py-3 text-left text-xs font-medium text-warm-500 uppercase tracking-wider">
-                    ลำดับ</th>
-                  <th
-                    class="px-6 py-3 text-left text-xs font-medium text-warm-500 uppercase tracking-wider">
-                    ชื่อเรื่อง</th>
-                  <th
-                    class="px-6 py-3 text-left text-xs font-medium text-warm-500 uppercase tracking-wider">
-                    กลุ่มงาน</th>
-
-                  <th
-                    class="px-6 py-3 text-left text-xs font-medium text-warm-500 uppercase tracking-wider">
-                    ไฟล์แนบ</th>
-                </tr>
-              </thead>
-              <tbody id="home-table-body" class="bg-white divide-y divide-warm-200">
-                <!-- Table rows will be injected here -->
-              </tbody>
-            </table>
+        </div>
+        <!-- Table and filters -->
+        <div class="table-card-shell overflow-hidden">
+          <div class="toolbar-header">
+            <div class="flex flex-wrap items-center gap-2.5">
+              <h2 class="text-lg font-semibold text-warm-800">รายการไฟล์ทั้งหมด</h2>
+              <span id="home-result-count" class="result-count-pill">กำลังโหลด...</span>
+            </div>
+            <button id="home-reset-filters" type="button" class="filter-reset-btn hidden">
+              <i data-lucide="rotate-ccw" class="w-3.5 h-3.5"></i>
+              <span>ล้างตัวกรอง</span>
+            </button>
           </div>
-          <div id="home-pagination" class="mt-4 flex justify-between items-center">
-            <!-- Pagination controls will be injected here -->
+          <div class="filter-toolbar-row">
+            <div class="search-input-wrap flex-1 min-w-0">
+              <i data-lucide="search" class="search-input-icon" aria-hidden="true"></i>
+              <input id="home-search-input" type="text" placeholder="ค้นหาชื่อเรื่อง ชื่อสหกรณ์ หรือกลุ่มงาน..."
+                aria-label="ค้นหาเอกสาร"
+                class="search-input-field">
+              <button id="home-search-clear" type="button" class="search-clear-btn hidden" aria-label="ล้างคำค้นหา">×</button>
+            </div>
+            <select id="home-group-filter" aria-label="กรองตามกลุ่มงาน"
+              class="toolbar-select w-full md:w-56 lg:w-64">
+              <!-- Group options will be injected here -->
+            </select>
+            <select id="home-type-filter" aria-label="กรองตามประเภทเอกสาร"
+              class="toolbar-select w-full md:w-56 lg:w-64"></select>
+            <!-- ✅ เพิ่ม -->
+          </div>
+          <div class="px-0 sm:px-2 pb-4">
+            <div class="overflow-x-auto">
+              <table class="min-w-full divide-y divide-warm-200">
+                <thead class="bg-warm-50">
+                  <tr>
+                    <th
+                      class="px-6 py-3 text-left text-xs font-medium text-warm-500 uppercase tracking-wider">
+                      ลำดับ</th>
+                    <th
+                      class="px-6 py-3 text-left text-xs font-medium text-warm-500 uppercase tracking-wider">
+                      ชื่อเรื่อง</th>
+                    <th
+                      class="px-6 py-3 text-left text-xs font-medium text-warm-500 uppercase tracking-wider">
+                      กลุ่มงาน</th>
+
+                    <th
+                      class="px-6 py-3 text-left text-xs font-medium text-warm-500 uppercase tracking-wider">
+                      ไฟล์แนบ</th>
+                  </tr>
+                </thead>
+                <tbody id="home-table-body" class="bg-white divide-y divide-warm-200">
+                  <!-- Table rows will be injected here -->
+                </tbody>
+              </table>
+            </div>
+            <div id="home-pagination" class="mt-4 px-4 sm:px-4 flex justify-between items-center">
+              <!-- Pagination controls will be injected here -->
+            </div>
           </div>
         </div>
       </div>
 
       <!-- Page: Group View -->
       <div id="page-group" class="page">
-        <div class="bg-white p-6 rounded-lg border border-warm-200 card-hover">
-          <div class="flex flex-col md:flex-row justify-between items-center mb-4 gap-4">
-            <h2 id="group-page-title" class="text-xl font-semibold"></h2>
-            <div class="flex items-center gap-4 w-full md:w-auto">
-              <input id="group-search-input" type="text" placeholder="ค้นหาด้วยชื่อเรื่อง..."
-                class="form-input w-full md:w-64 px-4 py-2 border border-warm-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-accent/30 bg-warm-50 text-warm-700 placeholder-warm-400">
-              <select id="group-type-filter"
-                class="form-select w-full md:w-64 px-4 py-2 border border-warm-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-accent/30 bg-warm-50 text-warm-700"></select>
-              <!-- ✅ เพิ่ม -->
+        <div class="table-card-shell overflow-hidden">
+          <div class="toolbar-header">
+            <div class="flex flex-wrap items-center gap-2.5">
+              <h2 id="group-page-title" class="text-lg font-semibold text-warm-800"></h2>
+              <span id="group-result-count" class="result-count-pill">กำลังโหลด...</span>
             </div>
+            <button id="group-reset-filters" type="button" class="filter-reset-btn hidden">
+              <i data-lucide="rotate-ccw" class="w-3.5 h-3.5"></i>
+              <span>ล้างตัวกรอง</span>
+            </button>
           </div>
-          <div class="overflow-x-auto">
-            <table class="min-w-full divide-y divide-warm-200">
-              <thead class="bg-warm-50">
-                <tr>
-                  <th
-                    class="px-6 py-3 text-left text-xs font-medium text-warm-500 uppercase tracking-wider">
-                    ลำดับ</th>
-                  <th
-                    class="px-6 py-3 text-left text-xs font-medium text-warm-500 uppercase tracking-wider">
-                    ชื่อเรื่อง</th>
+          <div class="filter-toolbar-row">
+            <div class="search-input-wrap flex-1 min-w-0">
+              <i data-lucide="search" class="search-input-icon" aria-hidden="true"></i>
+              <input id="group-search-input" type="text" placeholder="ค้นหาชื่อเรื่อง หรือชื่อสหกรณ์..."
+                aria-label="ค้นหาเอกสารในกลุ่มงาน"
+                class="search-input-field">
+              <button id="group-search-clear" type="button" class="search-clear-btn hidden" aria-label="ล้างคำค้นหา">×</button>
+            </div>
+            <select id="group-type-filter" aria-label="กรองตามประเภทเอกสาร"
+              class="toolbar-select w-full md:w-64"></select>
+            <!-- ✅ เพิ่ม -->
+          </div>
+          <div class="px-0 sm:px-2 pb-4">
+            <div class="overflow-x-auto">
+              <table class="min-w-full divide-y divide-warm-200">
+                <thead class="bg-warm-50">
+                  <tr>
+                    <th
+                      class="px-6 py-3 text-left text-xs font-medium text-warm-500 uppercase tracking-wider">
+                      ลำดับ</th>
+                    <th
+                      class="px-6 py-3 text-left text-xs font-medium text-warm-500 uppercase tracking-wider">
+                      ชื่อเรื่อง</th>
 
-                  <th
-                    class="px-6 py-3 text-left text-xs font-medium text-warm-500 uppercase tracking-wider">
-                    ไฟล์แนบ</th>
-                </tr>
-              </thead>
-              <tbody id="group-table-body" class="bg-white divide-y divide-warm-200">
-                <!-- Table rows will be injected here -->
-              </tbody>
-            </table>
-          </div>
-          <div id="group-pagination" class="mt-4 flex justify-between items-center">
-            <!-- Pagination controls will be injected here -->
+                    <th
+                      class="px-6 py-3 text-left text-xs font-medium text-warm-500 uppercase tracking-wider">
+                      ไฟล์แนบ</th>
+                  </tr>
+                </thead>
+                <tbody id="group-table-body" class="bg-white divide-y divide-warm-200">
+                  <!-- Table rows will be injected here -->
+                </tbody>
+              </table>
+            </div>
+            <div id="group-pagination" class="mt-4 px-4 sm:px-4 flex justify-between items-center">
+              <!-- Pagination controls will be injected here -->
+            </div>
           </div>
         </div>
       </div>
@@ -2908,41 +2959,86 @@
     </div>
 
     <!-- Footer -->
-    <!-- Footer -->
-    <footer class="bg-warm-100 border-t border-warm-200 mt-auto py-12">
-      <div class="container mx-auto px-4 sm:px-6 lg:px-8 text-center">
-        <div class="inline-flex items-center gap-3 bg-white px-6 py-3 rounded-full border border-warm-200 shadow-sm mb-6">
-          <span class="text-warm-500 text-sm font-medium">จำนวนผู้เข้าชม</span>
-          <span id="visitor-count" class="text-accent font-heading font-bold text-xl">0</span>
+    <footer class="official-footer">
+      <div class="container mx-auto px-4 sm:px-6 lg:px-8">
+        <div class="footer-grid">
+          <div class="flex flex-col gap-3">
+            <div class="flex items-center gap-3">
+              <img src="https://cpd.go.th/images/logo_cpd_big.png" alt="โลโก้สำนักงานสหกรณ์จังหวัดระยอง" onerror="this.onerror=null;this.src='./icons/icon-192.png';" style="width:36px;height:36px;"
+                class="object-contain flex-shrink-0">
+              <div>
+                <p class="font-heading font-semibold text-warm-800 text-sm">กลุ่มจัดตั้งและส่งเสริมสหกรณ์</p>
+                <p class="text-warm-500 text-xs">สำนักงานสหกรณ์จังหวัดระยอง</p>
+              </div>
+            </div>
+            <div class="flex flex-wrap items-center gap-x-5 gap-y-2 pt-1">
+              <a href="#" data-page="home" class="nav-link footer-nav-link">หน้าแรก</a>
+              <a href="#" data-page="templates-hub" class="nav-link footer-nav-link">แม่แบบเอกสาร</a>
+              <a href="#" data-page="user-guide" class="nav-link footer-nav-link">แนะนำการใช้งาน</a>
+              <a href="#" data-page="stats" class="nav-link footer-nav-link">สถิติระบบ</a>
+            </div>
+          </div>
+          <div class="flex flex-col md:items-end gap-2.5">
+            <div class="footer-visitor-pill">
+              <i data-lucide="users" class="w-4 h-4 text-accent"></i>
+              <span class="text-warm-500 text-xs font-medium">จำนวนผู้เข้าชม</span>
+              <span id="visitor-count" class="text-accent font-heading font-bold text-base tabular-nums">0</span>
+              <span class="text-warm-500 text-xs">ครั้ง</span>
+            </div>
+            <p class="text-warm-400 text-xs">© 2026 สำนักงานสหกรณ์จังหวัดระยอง • ระบบคลังไฟล์เอกสารสหกรณ์</p>
+          </div>
         </div>
-        <p class="text-warm-600 font-heading text-lg">กลุ่มจัดตั้งและส่งเสริมสหกรณ์ สำนักงานสหกรณ์จังหวัดระยอง</p>
-        <p class="text-warm-400 text-xs mt-4 uppercase tracking-widest">© 2026 Cooperative File Hub</p>
       </div>
     </footer>
   </div>
 
   <!-- Modals -->
   <!-- Login Modal -->
-  <div id="login-modal" class="modal">
-    <div class="modal-content max-w-sm">
-      <h2 class="text-2xl font-bold text-center mb-6">เข้าสู่ระบบ</h2>
-      <form id="login-form">
-        <div class="mb-4">
-          <label for="username" class="block text-sm font-medium text-warm-700">Username</label>
-          <input type="text" id="username"
-            class="mt-1 block w-full px-3 py-2 border border-warm-200 rounded-md shadow-sm focus:outline-none focus:ring-accent focus:border-accent"
-            required>
+  <div id="login-modal" class="modal" role="dialog" aria-modal="true" aria-labelledby="login-modal-title">
+    <div class="modal-content max-w-md w-full mx-4 overflow-hidden rounded-2xl shadow-xl border border-warm-200 p-0">
+      <div class="flex items-center justify-between p-5 border-b border-warm-200 bg-warm-50">
+        <div class="flex items-center gap-3">
+          <div class="w-10 h-10 rounded-xl bg-accent-50 flex items-center justify-center text-accent border border-accent-100">
+            <i data-lucide="shield-check" class="w-5 h-5"></i>
+          </div>
+          <div>
+            <h2 id="login-modal-title" class="text-base font-semibold text-warm-800 leading-tight">เข้าสู่ระบบเจ้าหน้าที่</h2>
+            <p class="text-xs text-warm-500 mt-0.5">สำหรับเจ้าหน้าที่และผู้ดูแลระบบสำนักงานสหกรณ์จังหวัดระยอง</p>
+          </div>
         </div>
-        <div class="mb-6">
-          <label for="password" class="block text-sm font-medium text-warm-700">Password</label>
-          <input type="password" id="password"
-            class="mt-1 block w-full px-3 py-2 border border-warm-200 rounded-md shadow-sm focus:outline-none focus:ring-accent focus:border-accent"
-            required>
+        <button type="button" id="close-login-modal-x" class="text-warm-400 hover:text-warm-700 transition-colors p-1.5 hover:bg-warm-100 rounded-lg" aria-label="ปิดหน้าต่าง">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"/>
+          </svg>
+        </button>
+      </div>
+      <form id="login-form" class="p-6 space-y-4">
+        <div>
+          <label for="username" class="block text-sm font-medium text-warm-700 mb-1.5">ชื่อผู้ใช้งาน</label>
+          <input type="text" id="username" autocomplete="username" placeholder="กรอกชื่อผู้ใช้งาน"
+            class="form-input-premium" required>
         </div>
-        <button type="submit"
-          class="w-full bg-accent text-white py-2 px-4 rounded-md hover:bg-accent-hover">Login</button>
-        <button type="button" id="close-login-modal"
-          class="w-full mt-2 bg-warm-200 text-warm-700 py-2 px-4 rounded-md hover:bg-warm-100">Close</button>
+        <div>
+          <label for="password" class="block text-sm font-medium text-warm-700 mb-1.5">รหัสผ่าน</label>
+          <div class="relative">
+            <input type="password" id="password" autocomplete="current-password" placeholder="กรอกรหัสผ่าน"
+              class="form-input-premium pr-10" required>
+            <button type="button" id="toggle-login-password" class="password-toggle-btn" aria-label="แสดงหรือซ่อนรหัสผ่าน" title="แสดงหรือซ่อนรหัสผ่าน">
+              <i data-lucide="eye" class="w-4 h-4"></i>
+            </button>
+          </div>
+        </div>
+        <div class="flex flex-col sm:flex-row-reverse gap-2.5 pt-2">
+          <button type="submit"
+            class="flex-1 bg-accent text-white py-2.5 px-4 rounded-lg hover:bg-accent-400 font-medium text-sm transition-colors inline-flex items-center justify-center gap-2 shadow-sm">
+            <i data-lucide="log-in" class="w-4 h-4"></i>
+            <span>เข้าสู่ระบบ</span>
+          </button>
+          <button type="button" id="close-login-modal"
+            class="sm:w-28 bg-warm-100 text-warm-700 py-2.5 px-4 rounded-lg hover:bg-warm-200 border border-warm-200 font-medium text-sm transition-colors">
+            ยกเลิก
+          </button>
+        </div>
       </form>
     </div>
   </div>
@@ -3691,39 +3787,39 @@
 
       // If no user is logged in, show public menus
       if (!appState.currentUser) {
-        menuHtml += '<a href="#" data-page="home" class="nav-link text-warm-700 hover:text-accent px-3 py-2 rounded-md text-sm font-medium transition-colors duration-200">หน้าแรก</a>';
+        menuHtml += '<a href="#" data-page="home" class="nav-link px-3 py-2 rounded-lg text-sm font-medium">หน้าแรก</a>';
         mobileMenuHtml += '<a href="#" data-page="home" class="nav-link text-warm-700 hover:text-accent block px-3 py-2 rounded-md text-base font-medium transition-colors duration-200">หน้าแรก</a>';
 
-        // --- Desktop Dropdown ---
-        menuHtml += '<div class="relative group z-50">' +
-          '<button class="nav-link text-warm-700 hover:text-accent px-3 py-2 rounded-md text-sm font-medium transition-colors duration-200 inline-flex items-center">' +
+        // --- Desktop Dropdown (accessible hover + click + keyboard) ---
+        menuHtml += '<div class="nav-dropdown relative z-50">' +
+          '<button type="button" class="nav-dropdown-trigger" data-dropdown="group" aria-haspopup="true" aria-expanded="false">' +
             '<span>กลุ่มงาน</span>' +
-            '<svg class="w-4 h-4 ml-1" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"></path></svg>' +
+            '<svg class="nav-dropdown-chevron" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"></path></svg>' +
           '</button>' +
-          '<div class="absolute left-0 mt-0 w-64 rounded-md border border-warm-200 card-hover bg-white ring-1 ring-black ring-opacity-5 focus:outline-none hidden group-hover:block transition-all duration-200 z-50">' +
-            '<div class="py-2 max-h-[80vh] overflow-y-auto" role="menu">';
+          '<div class="nav-dropdown-menu" role="menu">' +
+            '<div class="nav-dropdown-panel w-64">';
 
         // Add separator for mobile
-        mobileMenuHtml += '<div class="px-3 py-2 text-warm-400 text-xs font-semibold uppercase tracking-wider mt-2">กลุ่มงาน</div>';
+        mobileMenuHtml += '<div class="px-3 py-2 text-warm-500 text-xs font-semibold uppercase tracking-wider mt-2">กลุ่มงาน</div>';
 
         appState.allGroups.forEach(function (group) {
           // Desktop Item
-          menuHtml += '<a href="#" data-page="group" data-groupid="' + group.GroupID + '" class="nav-link block px-4 py-2 text-sm text-warm-700 hover:bg-warm-50 hover:text-accent" role="menuitem">' + group.GroupName + '</a>';
+          menuHtml += '<a href="#" data-page="group" data-groupid="' + group.GroupID + '" class="nav-link" role="menuitem">' + group.GroupName + '</a>';
 
           // Mobile Item
-          mobileMenuHtml += '<a href="#" data-page="group" data-groupid="' + group.GroupID + '" class="nav-link text-warm-700 hover:text-accent block px-3 py-2 rounded-md text-base font-medium transition-colors duration-200 pl-6 border-l-2 border-transparent hover:border-green-300">' + group.GroupName + '</a>';
+          mobileMenuHtml += '<a href="#" data-page="group" data-groupid="' + group.GroupID + '" class="nav-link text-warm-700 hover:text-accent block px-3 py-2 rounded-md text-base font-medium transition-colors duration-200 pl-6 border-l-2 border-transparent hover:border-accent">' + group.GroupName + '</a>';
         });
 
         menuHtml += '</div></div></div>';
 
         // เมนูเข้าสู่หน้าคลังแม่แบบเอกสารสำหรับบุคคลทั่วไป (แสดงก่อนสถิติ)
-        menuHtml += '<a href="#" data-page="templates-hub" class="nav-link text-warm-700 hover:text-accent px-3 py-2 rounded-md text-sm font-medium transition-colors duration-200">&#128194; แม่แบบเอกสาร</a>';
-        mobileMenuHtml += '<a href="#" data-page="templates-hub" class="nav-link text-warm-700 hover:text-accent block px-3 py-2 rounded-md text-base font-medium transition-colors duration-200 pl-6 border-l-2 border-transparent">&#128194; แม่แบบเอกสาร</a>';
+        menuHtml += '<a href="#" data-page="templates-hub" class="nav-link px-3 py-2 rounded-lg text-sm font-medium">แม่แบบเอกสาร</a>';
+        mobileMenuHtml += '<a href="#" data-page="templates-hub" class="nav-link text-warm-700 hover:text-accent block px-3 py-2 rounded-md text-base font-medium transition-colors duration-200">แม่แบบเอกสาร</a>';
 
-        menuHtml += '<a href="#" data-page="user-guide" class="nav-link text-warm-700 hover:text-accent px-3 py-2 rounded-md text-sm font-medium transition-colors duration-200">&#128214; แนะนำการใช้งาน</a>';
-        mobileMenuHtml += '<a href="#" data-page="user-guide" class="nav-link text-warm-700 hover:text-accent block px-3 py-2 rounded-md text-base font-medium transition-colors duration-200 pl-6 border-l-2 border-transparent">&#128214; แนะนำการใช้งาน</a>';
+        menuHtml += '<a href="#" data-page="user-guide" class="nav-link px-3 py-2 rounded-lg text-sm font-medium">แนะนำการใช้งาน</a>';
+        mobileMenuHtml += '<a href="#" data-page="user-guide" class="nav-link text-warm-700 hover:text-accent block px-3 py-2 rounded-md text-base font-medium transition-colors duration-200">แนะนำการใช้งาน</a>';
 
-        menuHtml += '<a href="#" data-page="stats" class="nav-link text-warm-700 hover:text-accent px-3 py-2 rounded-md text-sm font-medium transition-colors duration-200">สถิติ</a>';
+        menuHtml += '<a href="#" data-page="stats" class="nav-link px-3 py-2 rounded-lg text-sm font-medium">สถิติ</a>';
         mobileMenuHtml += '<a href="#" data-page="stats" class="nav-link text-warm-700 hover:text-accent block px-3 py-2 rounded-md text-base font-medium transition-colors duration-200">สถิติ</a>';
       }
 
@@ -3731,64 +3827,64 @@
       if (appState.currentUser) {
         if (appState.currentUser.Role === 'admin') {
           // --- Desktop: Admin dropdown ---
-          menuHtml += '<div class="relative group z-50">' +
-            '<button class="nav-link text-warm-700 hover:text-accent px-3 py-2 rounded-md text-sm font-medium transition-colors duration-200 inline-flex items-center">' +
+          menuHtml += '<div class="nav-dropdown relative z-50">' +
+            '<button type="button" class="nav-dropdown-trigger" data-dropdown="admin" aria-haspopup="true" aria-expanded="false">' +
               '<span>จัดการระบบ</span>' +
-              '<svg class="w-4 h-4 ml-1" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"></path></svg>' +
+              '<svg class="nav-dropdown-chevron" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"></path></svg>' +
             '</button>' +
-            '<div class="absolute left-0 mt-0 w-56 rounded-md border border-warm-200 card-hover bg-white ring-1 ring-black ring-opacity-5 focus:outline-none hidden group-hover:block transition-all duration-200 z-50">' +
-              '<div class="py-2" role="menu">' +
-                '<a href="#" data-page="admin-dashboard" class="nav-link block px-4 py-2 text-sm text-warm-700 hover:bg-warm-50 hover:text-accent" role="menuitem">Dashboard</a>' +
-                '<a href="#" data-page="admin-users" class="nav-link block px-4 py-2 text-sm text-warm-700 hover:bg-warm-50 hover:text-accent" role="menuitem">จัดการผู้ใช้</a>' +
-                '<a href="#" data-page="admin-groups" class="nav-link block px-4 py-2 text-sm text-warm-700 hover:bg-warm-50 hover:text-accent" role="menuitem">จัดการกลุ่มงาน</a>' +
-                '<a href="#" data-page="admin-files" class="nav-link block px-4 py-2 text-sm text-warm-700 hover:bg-warm-50 hover:text-accent" role="menuitem">ไฟล์ทั้งหมด</a>' +
-                '<a href="#" data-page="admin-delete-requests" class="nav-link block px-4 py-2 text-sm text-warm-700 hover:bg-warm-50 hover:text-accent" role="menuitem">คำขอลบไฟล์</a>' +
-                '<a href="#" data-page="admin-title-requests" class="nav-link block px-4 py-2 text-sm text-warm-700 hover:bg-warm-50 hover:text-accent" role="menuitem">&#9999;&#65039; คำขอแก้ไขชื่อเรื่อง</a>' +
-                '<a href="#" data-page="admin-recycle-bin" class="nav-link block px-4 py-2 text-sm text-warm-700 hover:bg-warm-50 hover:text-accent" role="menuitem">ถังขยะ</a>' +
-                '<a href="#" data-page="admin-activity-log" class="nav-link block px-4 py-2 text-sm text-warm-700 hover:bg-warm-50 hover:text-accent" role="menuitem">Activity Log</a>' +
+            '<div class="nav-dropdown-menu" role="menu">' +
+              '<div class="nav-dropdown-panel w-56">' +
+                '<a href="#" data-page="admin-dashboard" class="nav-link" role="menuitem">Dashboard</a>' +
+                '<a href="#" data-page="admin-users" class="nav-link" role="menuitem">จัดการผู้ใช้</a>' +
+                '<a href="#" data-page="admin-groups" class="nav-link" role="menuitem">จัดการกลุ่มงาน</a>' +
+                '<a href="#" data-page="admin-files" class="nav-link" role="menuitem">ไฟล์ทั้งหมด</a>' +
+                '<a href="#" data-page="admin-delete-requests" class="nav-link" role="menuitem">คำขอลบไฟล์</a>' +
+                '<a href="#" data-page="admin-title-requests" class="nav-link" role="menuitem">คำขอแก้ไขชื่อเรื่อง</a>' +
+                '<a href="#" data-page="admin-recycle-bin" class="nav-link" role="menuitem">ถังขยะ</a>' +
+                '<a href="#" data-page="admin-activity-log" class="nav-link" role="menuitem">Activity Log</a>' +
               '</div>' +
             '</div>' +
           '</div>';
-          menuHtml += '<a href="#" data-page="document-requests" class="nav-link text-warm-700 hover:text-accent px-3 py-2 rounded-md text-sm font-medium transition-colors duration-200">ขอรับบริการข้อมูล</a>';
+          menuHtml += '<a href="#" data-page="document-requests" class="nav-link px-3 py-2 rounded-lg text-sm font-medium">ขอรับบริการข้อมูล</a>';
 
           // --- Mobile: grouped admin menus ---
-          mobileMenuHtml += '<div class="px-3 py-2 text-warm-400 text-xs font-semibold uppercase tracking-wider mt-2">จัดการระบบ</div>';
-          mobileMenuHtml += '<a href="#" data-page="admin-dashboard" class="nav-link text-warm-700 hover:text-accent block px-3 py-2 rounded-md text-base font-medium transition-colors duration-200 pl-6 border-l-2 border-transparent hover:border-green-300">Dashboard</a>';
-          mobileMenuHtml += '<a href="#" data-page="admin-users" class="nav-link text-warm-700 hover:text-accent block px-3 py-2 rounded-md text-base font-medium transition-colors duration-200 pl-6 border-l-2 border-transparent hover:border-green-300">จัดการผู้ใช้</a>';
-          mobileMenuHtml += '<a href="#" data-page="admin-groups" class="nav-link text-warm-700 hover:text-accent block px-3 py-2 rounded-md text-base font-medium transition-colors duration-200 pl-6 border-l-2 border-transparent hover:border-green-300">จัดการกลุ่มงาน</a>';
-          mobileMenuHtml += '<a href="#" data-page="admin-files" class="nav-link text-warm-700 hover:text-accent block px-3 py-2 rounded-md text-base font-medium transition-colors duration-200 pl-6 border-l-2 border-transparent hover:border-green-300">ไฟล์ทั้งหมด</a>';
-          mobileMenuHtml += '<a href="#" data-page="admin-delete-requests" class="nav-link text-warm-700 hover:text-accent block px-3 py-2 rounded-md text-base font-medium transition-colors duration-200 pl-6 border-l-2 border-transparent hover:border-green-300">คำขอลบไฟล์</a>';
-          mobileMenuHtml += '<a href="#" data-page="admin-title-requests" class="nav-link text-warm-700 hover:text-accent block px-3 py-2 rounded-md text-base font-medium transition-colors duration-200 pl-6 border-l-2 border-transparent hover:border-green-300">&#9999;&#65039; คำขอแก้ไขชื่อเรื่อง</a>';
-          mobileMenuHtml += '<a href="#" data-page="admin-recycle-bin" class="nav-link text-warm-700 hover:text-accent block px-3 py-2 rounded-md text-base font-medium transition-colors duration-200 pl-6 border-l-2 border-transparent hover:border-green-300">ถังขยะ</a>';
-          mobileMenuHtml += '<a href="#" data-page="admin-activity-log" class="nav-link text-warm-700 hover:text-accent block px-3 py-2 rounded-md text-base font-medium transition-colors duration-200 pl-6 border-l-2 border-transparent hover:border-green-300">Activity Log</a>';
+          mobileMenuHtml += '<div class="px-3 py-2 text-warm-500 text-xs font-semibold uppercase tracking-wider mt-2">จัดการระบบ</div>';
+          mobileMenuHtml += '<a href="#" data-page="admin-dashboard" class="nav-link text-warm-700 hover:text-accent block px-3 py-2 rounded-md text-base font-medium transition-colors duration-200 pl-6 border-l-2 border-transparent hover:border-accent">Dashboard</a>';
+          mobileMenuHtml += '<a href="#" data-page="admin-users" class="nav-link text-warm-700 hover:text-accent block px-3 py-2 rounded-md text-base font-medium transition-colors duration-200 pl-6 border-l-2 border-transparent hover:border-accent">จัดการผู้ใช้</a>';
+          mobileMenuHtml += '<a href="#" data-page="admin-groups" class="nav-link text-warm-700 hover:text-accent block px-3 py-2 rounded-md text-base font-medium transition-colors duration-200 pl-6 border-l-2 border-transparent hover:border-accent">จัดการกลุ่มงาน</a>';
+          mobileMenuHtml += '<a href="#" data-page="admin-files" class="nav-link text-warm-700 hover:text-accent block px-3 py-2 rounded-md text-base font-medium transition-colors duration-200 pl-6 border-l-2 border-transparent hover:border-accent">ไฟล์ทั้งหมด</a>';
+          mobileMenuHtml += '<a href="#" data-page="admin-delete-requests" class="nav-link text-warm-700 hover:text-accent block px-3 py-2 rounded-md text-base font-medium transition-colors duration-200 pl-6 border-l-2 border-transparent hover:border-accent">คำขอลบไฟล์</a>';
+          mobileMenuHtml += '<a href="#" data-page="admin-title-requests" class="nav-link text-warm-700 hover:text-accent block px-3 py-2 rounded-md text-base font-medium transition-colors duration-200 pl-6 border-l-2 border-transparent hover:border-accent">คำขอแก้ไขชื่อเรื่อง</a>';
+          mobileMenuHtml += '<a href="#" data-page="admin-recycle-bin" class="nav-link text-warm-700 hover:text-accent block px-3 py-2 rounded-md text-base font-medium transition-colors duration-200 pl-6 border-l-2 border-transparent hover:border-accent">ถังขยะ</a>';
+          mobileMenuHtml += '<a href="#" data-page="admin-activity-log" class="nav-link text-warm-700 hover:text-accent block px-3 py-2 rounded-md text-base font-medium transition-colors duration-200 pl-6 border-l-2 border-transparent hover:border-accent">Activity Log</a>';
           mobileMenuHtml += '<a href="#" data-page="document-requests" class="nav-link text-warm-700 hover:text-accent block px-3 py-2 rounded-md text-base font-medium transition-colors duration-200">ขอรับบริการข้อมูล</a>';
         } else if (appState.currentUser.Role === 'subadmin') {
           // Subadmin: Dashboard, ไฟล์ทั้งหมด, Activity Log (ไม่มีสิทธิ์เข้าหน้าคำขอลบ, ถังขยะ, จัดการผู้ใช้/กลุ่ม)
-          menuHtml += '<a href="#" data-page="subadmin-dashboard" class="nav-link text-warm-700 hover:text-warm-700 font-bold px-3 py-2 rounded-md text-sm font-medium transition-colors duration-200">Dashboard (Subadmin)</a>';
-          menuHtml += '<a href="#" data-page="subadmin-files" class="nav-link text-warm-700 hover:text-warm-700 font-bold px-3 py-2 rounded-md text-sm font-medium transition-colors duration-200">ไฟล์ทั้งหมด</a>';
-          menuHtml += '<a href="#" data-page="admin-activity-log" class="nav-link text-warm-700 hover:text-warm-700 font-bold px-3 py-2 rounded-md text-sm font-medium">Activity Log</a>';
-          menuHtml += '<a href="#" data-page="document-requests" class="nav-link text-warm-700 hover:text-warm-700 font-bold px-3 py-2 rounded-md text-sm font-medium">&#128221; ขอรับบริการข้อมูล</a>';
-          mobileMenuHtml += '<a href="#" data-page="subadmin-dashboard" class="nav-link text-warm-700 hover:text-warm-700 font-bold block px-3 py-2 rounded-md text-base font-medium transition-colors duration-200">Dashboard (Subadmin)</a>';
-          mobileMenuHtml += '<a href="#" data-page="subadmin-files" class="nav-link text-warm-700 hover:text-warm-700 font-bold block px-3 py-2 rounded-md text-base font-medium transition-colors duration-200">ไฟล์ทั้งหมด</a>';
-          mobileMenuHtml += '<a href="#" data-page="admin-activity-log" class="nav-link text-warm-700 hover:text-warm-700 font-bold block px-3 py-2 rounded-md text-sm font-medium">Activity Log</a>';
-          mobileMenuHtml += '<a href="#" data-page="document-requests" class="nav-link text-warm-700 hover:text-warm-700 font-bold block px-3 py-2 rounded-md text-base font-medium transition-colors duration-200">&#128221; ขอรับบริการข้อมูล</a>';
+          menuHtml += '<a href="#" data-page="subadmin-dashboard" class="nav-link px-3 py-2 rounded-lg text-sm font-medium">Dashboard</a>';
+          menuHtml += '<a href="#" data-page="subadmin-files" class="nav-link px-3 py-2 rounded-lg text-sm font-medium">ไฟล์ทั้งหมด</a>';
+          menuHtml += '<a href="#" data-page="admin-activity-log" class="nav-link px-3 py-2 rounded-lg text-sm font-medium">Activity Log</a>';
+          menuHtml += '<a href="#" data-page="document-requests" class="nav-link px-3 py-2 rounded-lg text-sm font-medium">ขอรับบริการข้อมูล</a>';
+          mobileMenuHtml += '<a href="#" data-page="subadmin-dashboard" class="nav-link text-warm-700 hover:text-accent block px-3 py-2 rounded-md text-base font-medium transition-colors duration-200">Dashboard</a>';
+          mobileMenuHtml += '<a href="#" data-page="subadmin-files" class="nav-link text-warm-700 hover:text-accent block px-3 py-2 rounded-md text-base font-medium transition-colors duration-200">ไฟล์ทั้งหมด</a>';
+          mobileMenuHtml += '<a href="#" data-page="admin-activity-log" class="nav-link text-warm-700 hover:text-accent block px-3 py-2 rounded-md text-base font-medium transition-colors duration-200">Activity Log</a>';
+          mobileMenuHtml += '<a href="#" data-page="document-requests" class="nav-link text-warm-700 hover:text-accent block px-3 py-2 rounded-md text-base font-medium transition-colors duration-200">ขอรับบริการข้อมูล</a>';
         } else if (appState.currentUser.Role === 'officer') {
-          menuHtml += '<a href="#" data-page="officer-dashboard" class="nav-link text-warm-700 hover:text-accent px-3 py-2 rounded-md text-sm font-medium transition-colors duration-200">Dashboard (officer)</a>';
-          menuHtml += '<a href="#" data-page="officer-profile" class="nav-link text-warm-700 hover:text-accent px-3 py-2 rounded-md text-sm font-medium transition-colors duration-200">ข้อมูลส่วนตัว</a>';
-          menuHtml += '<a href="#" data-page="officer-files" class="nav-link text-warm-700 hover:text-accent px-3 py-2 rounded-md text-sm font-medium transition-colors duration-200">จัดการไฟล์</a>';
-          menuHtml += '<a href="#" data-page="document-requests" class="nav-link text-warm-700 hover:text-warm-700 font-bold px-3 py-2 rounded-md text-sm font-medium">&#128221; ขอรับบริการข้อมูล</a>';
-          mobileMenuHtml += '<a href="#" data-page="officer-dashboard" class="nav-link text-warm-700 hover:text-accent block px-3 py-2 rounded-md text-base font-medium transition-colors duration-200">Dashboard (officer)</a>';
+          menuHtml += '<a href="#" data-page="officer-dashboard" class="nav-link px-3 py-2 rounded-lg text-sm font-medium">Dashboard</a>';
+          menuHtml += '<a href="#" data-page="officer-profile" class="nav-link px-3 py-2 rounded-lg text-sm font-medium">ข้อมูลส่วนตัว</a>';
+          menuHtml += '<a href="#" data-page="officer-files" class="nav-link px-3 py-2 rounded-lg text-sm font-medium">จัดการไฟล์</a>';
+          menuHtml += '<a href="#" data-page="document-requests" class="nav-link px-3 py-2 rounded-lg text-sm font-medium">ขอรับบริการข้อมูล</a>';
+          mobileMenuHtml += '<a href="#" data-page="officer-dashboard" class="nav-link text-warm-700 hover:text-accent block px-3 py-2 rounded-md text-base font-medium transition-colors duration-200">Dashboard</a>';
           mobileMenuHtml += '<a href="#" data-page="officer-profile" class="nav-link text-warm-700 hover:text-accent block px-3 py-2 rounded-md text-base font-medium transition-colors duration-200">ข้อมูลส่วนตัว</a>';
           mobileMenuHtml += '<a href="#" data-page="officer-files" class="nav-link text-warm-700 hover:text-accent block px-3 py-2 rounded-md text-base font-medium transition-colors duration-200">จัดการไฟล์</a>';
-          mobileMenuHtml += '<a href="#" data-page="document-requests" class="nav-link text-warm-700 hover:text-warm-700 font-bold block px-3 py-2 rounded-md text-base font-medium transition-colors duration-200">&#128221; ขอรับบริการข้อมูล</a>';
+          mobileMenuHtml += '<a href="#" data-page="document-requests" class="nav-link text-warm-700 hover:text-accent block px-3 py-2 rounded-md text-base font-medium transition-colors duration-200">ขอรับบริการข้อมูล</a>';
         }
 
         // ✅ เพิ่มเมนูเข้าสู่หน้าคลังแม่แบบเอกสารสำหรับผู้ใช้ที่ล็อกอินแล้ว
-        menuHtml += '<a href="#" data-page="templates-hub" class="nav-link text-warm-700 hover:text-accent px-3 py-2 rounded-md text-sm font-medium transition-colors duration-200">&#128194; แม่แบบเอกสาร</a>';
-        mobileMenuHtml += '<a href="#" data-page="templates-hub" class="nav-link text-warm-700 hover:text-accent block px-3 py-2 rounded-md text-base font-medium transition-colors duration-200 pl-6 border-l-2 border-transparent">&#128194; แม่แบบเอกสาร</a>';
+        menuHtml += '<a href="#" data-page="templates-hub" class="nav-link px-3 py-2 rounded-lg text-sm font-medium">แม่แบบเอกสาร</a>';
+        mobileMenuHtml += '<a href="#" data-page="templates-hub" class="nav-link text-warm-700 hover:text-accent block px-3 py-2 rounded-md text-base font-medium transition-colors duration-200">แม่แบบเอกสาร</a>';
 
-        menuHtml += '<a href="#" data-page="user-guide" class="nav-link text-warm-700 hover:text-accent px-3 py-2 rounded-md text-sm font-medium transition-colors duration-200">&#128214; แนะนำการใช้งาน</a>';
-        mobileMenuHtml += '<a href="#" data-page="user-guide" class="nav-link text-warm-700 hover:text-accent block px-3 py-2 rounded-md text-base font-medium transition-colors duration-200 pl-6 border-l-2 border-transparent">&#128214; แนะนำการใช้งาน</a>';
+        menuHtml += '<a href="#" data-page="user-guide" class="nav-link px-3 py-2 rounded-lg text-sm font-medium">แนะนำการใช้งาน</a>';
+        mobileMenuHtml += '<a href="#" data-page="user-guide" class="nav-link text-warm-700 hover:text-accent block px-3 py-2 rounded-md text-base font-medium transition-colors duration-200">แนะนำการใช้งาน</a>';
       }
 
       if (mainMenu) mainMenu.innerHTML = menuHtml;
@@ -3802,14 +3898,19 @@
       let authHtml = '';
 
       if (appState.currentUser) {
-        authHtml = '<span class="bg-sage text-white inline-flex items-center px-3 py-1.5 rounded-full text-xs font-medium shadow-sm mr-3">สวัสดี, ' + (appState.currentUser.FullName || '') + '</span>' +
-          '<button id="logout-btn" class="bg-warm-100 text-warm-600 px-3 py-2 rounded-lg text-sm font-medium hover:bg-warm-200 border border-warm-200 transition-smooth">ออกจากระบบ</button>';
+        authHtml = '<span class="bg-sage-50 text-sage border border-sage-100 inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold mr-2 whitespace-nowrap">' +
+          '<i data-lucide="user-check" class="w-3.5 h-3.5"></i>' +
+          '<span>' + escapeHtml(appState.currentUser.FullName || '') + '</span></span>' +
+          '<button id="logout-btn" type="button" class="bg-transparent text-warm-600 px-3 py-2 rounded-lg text-sm font-medium hover:bg-warm-100 hover:text-warm-800 border border-warm-200 transition-colors inline-flex items-center gap-1.5 whitespace-nowrap">' +
+          '<i data-lucide="log-out" class="w-4 h-4"></i><span>ออกจากระบบ</span></button>';
       } else {
-        authHtml = '<button id="login-btn" class="bg-accent text-white px-4 py-2 rounded-lg text-sm font-medium hover:bg-accent-400 shadow-sm transition-smooth">เข้าสู่ระบบ</button>';
+        authHtml = '<button id="login-btn" type="button" class="bg-accent text-white px-4 py-2 rounded-lg text-sm font-medium hover:bg-accent-400 shadow-sm transition-colors inline-flex items-center gap-2 whitespace-nowrap">' +
+          '<i data-lucide="log-in" class="w-4 h-4"></i><span>เข้าสู่ระบบ</span></button>';
       }
 
       if (authContainer) authContainer.innerHTML = authHtml;
-      if (mobileAuthContainer) mobileAuthContainer.innerHTML = '<div class="px-5">' + authHtml.replace('id="logout-btn"', 'id="mobile-logout-btn"').replace('id="login-btn"', 'id="mobile-login-btn"') + '</div>';
+      if (mobileAuthContainer) mobileAuthContainer.innerHTML = '<div class="px-5 flex flex-wrap items-center gap-2">' + authHtml.replace('id="logout-btn"', 'id="mobile-logout-btn"').replace('id="login-btn"', 'id="mobile-login-btn"') + '</div>';
+      if (typeof lucide !== 'undefined') lucide.createIcons();
     }
 
     function openLoginModal() {
@@ -3950,17 +4051,29 @@
     function updateActiveMenu() {
       document.querySelectorAll('.nav-link').forEach(link => {
         link.classList.remove('active-menu');
+        link.removeAttribute('aria-current');
         const page = link.dataset.page;
         const groupId = link.dataset.groupid;
 
-        if (page === appState.currentPage) {
+        if (page && page === appState.currentPage) {
           if (page === 'group' && groupId === appState.currentOptions.groupId) {
             link.classList.add('active-menu');
+            link.setAttribute('aria-current', 'page');
           } else if (page !== 'group') {
             link.classList.add('active-menu');
+            link.setAttribute('aria-current', 'page');
           }
         }
       });
+
+      const groupTrigger = document.querySelector('.nav-dropdown-trigger[data-dropdown="group"]');
+      if (groupTrigger) {
+        groupTrigger.classList.toggle('active-menu', appState.currentPage === 'group');
+      }
+      const adminTrigger = document.querySelector('.nav-dropdown-trigger[data-dropdown="admin"]');
+      if (adminTrigger) {
+        adminTrigger.classList.toggle('active-menu', (appState.currentPage || '').startsWith('admin-'));
+      }
     }
 
     // =================================================================
@@ -4012,6 +4125,25 @@
         return titleMatch && groupMatch && typeMatch;
       });
 
+      // Update compact context strip metrics & filter toolbar state
+      const isHomeFiltered = searchWords.length > 0 || group !== 'all' || type !== 'all';
+      const totalHomeFiles = appState.allFiles.length;
+      const statFilesEl = document.getElementById('home-stat-total-files');
+      const statGroupsEl = document.getElementById('home-stat-total-groups');
+      const statTypesEl = document.getElementById('home-stat-total-types');
+      if (statFilesEl) statFilesEl.textContent = totalHomeFiles.toLocaleString('th-TH');
+      if (statGroupsEl) statGroupsEl.textContent = (appState.allGroups || []).length.toLocaleString('th-TH');
+      if (statTypesEl) statTypesEl.textContent = (appState.allTypes || []).length.toLocaleString('th-TH');
+
+      const homeResultCountEl = document.getElementById('home-result-count');
+      if (homeResultCountEl) {
+        homeResultCountEl.textContent = isHomeFiltered
+          ? `พบ ${filteredFiles.length.toLocaleString('th-TH')} จาก ${totalHomeFiles.toLocaleString('th-TH')} รายการ`
+          : `ทั้งหมด ${totalHomeFiles.toLocaleString('th-TH')} รายการ`;
+      }
+      document.getElementById('home-search-clear')?.classList.toggle('hidden', searchText.length === 0);
+      document.getElementById('home-reset-filters')?.classList.toggle('hidden', !isHomeFiltered);
+
       // Simple pagination logic
       const { currentPage, rowsPerPage } = appState.tablePagination.home;
       const totalPages = Math.ceil(filteredFiles.length / rowsPerPage);
@@ -4023,6 +4155,8 @@
       tbody.innerHTML = '';
       if (paginatedFiles.length === 0) {
         tbody.innerHTML = `<tr><td colspan="5" class="text-center py-8 text-warm-400">ไม่พบข้อมูล</td></tr>`;
+        const paginationEl = document.getElementById('home-pagination');
+        if (paginationEl) paginationEl.innerHTML = '';
         return;
       }
 
@@ -4124,6 +4258,18 @@
         return file.GroupID === groupId && titleMatch && typeMatch;
       });
 
+      // Update group toolbar result count & reset/clear controls
+      const isGroupFiltered = searchWords.length > 0 || type !== 'all';
+      const totalGroupFiles = appState.allFiles.filter(f => f.GroupID === groupId).length;
+      const groupResultCountEl = document.getElementById('group-result-count');
+      if (groupResultCountEl) {
+        groupResultCountEl.textContent = isGroupFiltered
+          ? `พบ ${filteredFiles.length.toLocaleString('th-TH')} จาก ${totalGroupFiles.toLocaleString('th-TH')} รายการ`
+          : `ทั้งหมด ${totalGroupFiles.toLocaleString('th-TH')} รายการ`;
+      }
+      document.getElementById('group-search-clear')?.classList.toggle('hidden', searchText.length === 0);
+      document.getElementById('group-reset-filters')?.classList.toggle('hidden', !isGroupFiltered);
+
       const { currentPage, rowsPerPage } = appState.tablePagination.group;
       const totalPages = Math.ceil(filteredFiles.length / rowsPerPage);
       const start = (currentPage - 1) * rowsPerPage;
@@ -4134,6 +4280,8 @@
       tbody.innerHTML = '';
       if (paginatedFiles.length === 0) {
         tbody.innerHTML = `<tr><td colspan="4" class="text-center py-8 text-warm-400">ไม่พบข้อมูล</td></tr>`;
+        const paginationEl = document.getElementById('group-pagination');
+        if (paginationEl) paginationEl.innerHTML = '';
         return;
       }
 
@@ -6175,14 +6323,56 @@ function renderUsersTable() {
         });
       }
 
+      // Helper to close all open nav dropdowns
+      function closeAllNavDropdowns() {
+        document.querySelectorAll('.nav-dropdown.is-open').forEach(dd => {
+          dd.classList.remove('is-open');
+          const btn = dd.querySelector('.nav-dropdown-trigger');
+          if (btn) btn.setAttribute('aria-expanded', 'false');
+        });
+      }
+
+      // Brand logo click -> return home / dashboard
+      document.getElementById('brand-logo')?.addEventListener('click', (e) => {
+        e.preventDefault();
+        closeAllNavDropdowns();
+        if (appState.currentUser) {
+          const role = appState.currentUser.Role;
+          renderPageContent(role === 'admin' ? 'admin-dashboard' : role === 'subadmin' ? 'subadmin-dashboard' : 'officer-dashboard');
+        } else {
+          renderPageContent('home');
+        }
+      });
+
       // Navigation
       document.body.addEventListener('click', (e) => {
+        // Dropdown trigger toggle (click / keyboard accessible)
+        const dropdownTrigger = e.target.closest('.nav-dropdown-trigger');
+        if (dropdownTrigger) {
+          e.preventDefault();
+          const dropdown = dropdownTrigger.closest('.nav-dropdown');
+          const willOpen = !dropdown.classList.contains('is-open');
+          closeAllNavDropdowns();
+          if (willOpen) {
+            dropdown.classList.add('is-open');
+            dropdownTrigger.setAttribute('aria-expanded', 'true');
+          }
+          return;
+        }
+
+        // Close dropdowns when clicking outside
+        if (!e.target.closest('.nav-dropdown')) {
+          closeAllNavDropdowns();
+        }
+
         // Main navigation
         const navLink = e.target.closest('.nav-link');
-        if (navLink) {
+        if (navLink && navLink.dataset.page) {
           e.preventDefault();
           const page = navLink.dataset.page;
           const groupId = navLink.dataset.groupid;
+          closeAllNavDropdowns();
+          document.getElementById('mobile-menu')?.classList.add('hidden');
           renderPageContent(page, { groupId });
         }
 
@@ -6207,19 +6397,42 @@ function renderUsersTable() {
         }
       });
 
-      // Auth Buttons (delegated)
+      // Auth Buttons (delegated with .closest so icon/span clicks work)
       document.body.addEventListener('click', (e) => {
-        if (e.target.matches('#login-btn, #mobile-login-btn')) {
+        if (e.target.closest('#login-btn, #mobile-login-btn')) {
           document.getElementById('login-modal').classList.add('flex');
+          setTimeout(() => document.getElementById('username')?.focus(), 50);
         }
-        if (e.target.matches('#logout-btn, #mobile-logout-btn')) {
+        if (e.target.closest('#logout-btn, #mobile-logout-btn')) {
           handleLogout();
         }
       });
 
-      // Login Modal
-      document.getElementById('close-login-modal').addEventListener('click', () => {
-        document.getElementById('login-modal').classList.remove('flex');
+      // Login Modal close / backdrop / Escape / password toggle
+      const loginModalEl = document.getElementById('login-modal');
+      document.getElementById('close-login-modal')?.addEventListener('click', () => {
+        loginModalEl.classList.remove('flex');
+      });
+      document.getElementById('close-login-modal-x')?.addEventListener('click', () => {
+        loginModalEl.classList.remove('flex');
+      });
+      loginModalEl?.addEventListener('click', (e) => {
+        if (e.target === loginModalEl) loginModalEl.classList.remove('flex');
+      });
+      document.getElementById('toggle-login-password')?.addEventListener('click', (e) => {
+        const pwd = document.getElementById('password');
+        if (!pwd) return;
+        const show = pwd.type === 'password';
+        pwd.type = show ? 'text' : 'password';
+        const btn = e.currentTarget;
+        btn.innerHTML = `<i data-lucide="${show ? 'eye-off' : 'eye'}" class="w-4 h-4"></i>`;
+        if (typeof lucide !== 'undefined') lucide.createIcons();
+      });
+      document.addEventListener('keydown', (e) => {
+        if (e.key === 'Escape') {
+          closeAllNavDropdowns();
+          loginModalEl?.classList.remove('flex');
+        }
       });
       document.getElementById('login-form').addEventListener('submit', handleLogin);
 
@@ -6227,6 +6440,31 @@ function renderUsersTable() {
       // ✅ Home Page Filters
       document.getElementById('home-search-input').addEventListener('input', () => {
         appState.tablePagination.home.currentPage = 1; // reset page
+        renderHomeTable();
+      });
+      document.getElementById('home-search-clear')?.addEventListener('click', () => {
+        const input = document.getElementById('home-search-input');
+        if (input) {
+          input.value = '';
+          input.focus();
+        }
+        appState.tablePagination.home.currentPage = 1;
+        renderHomeTable();
+      });
+      document.getElementById('home-reset-filters')?.addEventListener('click', () => {
+        const searchEl = document.getElementById('home-search-input');
+        const groupEl = document.getElementById('home-group-filter');
+        const typeEl = document.getElementById('home-type-filter');
+        if (searchEl) searchEl.value = '';
+        if (groupEl) {
+          groupEl.value = 'all';
+          groupEl.dispatchEvent(new Event('change'));
+        }
+        if (typeEl) {
+          typeEl.value = 'all';
+          typeEl.dispatchEvent(new Event('change'));
+        }
+        appState.tablePagination.home.currentPage = 1;
         renderHomeTable();
       });
       document.getElementById('home-group-filter').addEventListener('change', () => {
@@ -6240,6 +6478,23 @@ function renderUsersTable() {
 
       // ✅ Group Page Filters
       document.getElementById('group-search-input').addEventListener('input', () => {
+        appState.tablePagination.group.currentPage = 1;
+        renderGroupPage(appState.currentOptions.groupId);
+      });
+      document.getElementById('group-search-clear')?.addEventListener('click', () => {
+        const input = document.getElementById('group-search-input');
+        if (input) {
+          input.value = '';
+          input.focus();
+        }
+        appState.tablePagination.group.currentPage = 1;
+        renderGroupPage(appState.currentOptions.groupId);
+      });
+      document.getElementById('group-reset-filters')?.addEventListener('click', () => {
+        const searchEl = document.getElementById('group-search-input');
+        const typeEl = document.getElementById('group-type-filter');
+        if (searchEl) searchEl.value = '';
+        if (typeEl) typeEl.value = 'all';
         appState.tablePagination.group.currentPage = 1;
         renderGroupPage(appState.currentOptions.groupId);
       });

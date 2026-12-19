@@ -131,23 +131,26 @@
 
     // 3.3 Compact Filter Button next to #home-search-input on Mobile
     const homeSearch = document.getElementById('home-search-input');
-    if (homeSearch && homeSearch.parentElement && !document.getElementById('pwa-home-filter-btn')) {
-      const wrap = homeSearch.parentElement;
-      wrap.classList.remove('flex-col');
-      wrap.classList.add('flex-row', 'flex-wrap', 'sm:flex-nowrap');
-      homeSearch.classList.add('flex-1', 'min-w-0');
+    if (homeSearch && !document.getElementById('pwa-home-filter-btn')) {
+      const searchAnchor = homeSearch.closest('.search-input-wrap') || homeSearch;
+      const wrap = searchAnchor.parentElement;
+      if (wrap) {
+        wrap.classList.remove('flex-col');
+        wrap.classList.add('flex-row', 'flex-wrap', 'md:flex-nowrap');
+        searchAnchor.classList.add('flex-1', 'min-w-0');
 
-      const filterBtn = document.createElement('button');
-      filterBtn.type = 'button';
-      filterBtn.id = 'pwa-home-filter-btn';
-      filterBtn.className = 'pwa-mobile-filter-btn';
-      filterBtn.innerHTML = `
-        ${svgIcon('filter', 16)}
-        <span>ตัวกรอง</span>
-        <span id="pwa-home-filter-badge" class="pwa-filter-count-badge" style="display:none;">0</span>
-      `;
-      filterBtn.addEventListener('click', () => openFilterSheet());
-      homeSearch.insertAdjacentElement('afterend', filterBtn);
+        const filterBtn = document.createElement('button');
+        filterBtn.type = 'button';
+        filterBtn.id = 'pwa-home-filter-btn';
+        filterBtn.className = 'pwa-mobile-filter-btn';
+        filterBtn.innerHTML = `
+          ${svgIcon('filter', 16)}
+          <span>ตัวกรอง</span>
+          <span id="pwa-home-filter-badge" class="pwa-filter-count-badge" style="display:none;">0</span>
+        `;
+        filterBtn.addEventListener('click', () => openFilterSheet());
+        searchAnchor.insertAdjacentElement('afterend', filterBtn);
+      }
     }
 
     // 3.4 Native Web Share Button inside #file-preview-modal
