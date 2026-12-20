@@ -634,6 +634,15 @@ if (!isNativeGAS) {
                                 case 'getFileTypesByCooperative':
                                     params = { coopId: args[0] };
                                     break;
+                                case 'setCooperativeTypeNA':
+                                    params = {
+                                        coopId: args[0],
+                                        typeId: args[1],
+                                        isNA: args[2],
+                                        note: args[3],
+                                        callerId: args[4]
+                                    };
+                                    break;
                                 case 'saveCoopDriveLink':
                                     params = { coopName: args[0], folderUrl: args[1] };
                                     break;
@@ -676,9 +685,6 @@ if (!isNativeGAS) {
                                     break;
                                 case 'getPendingDeleteRequestsByFileIds':
                                     params = { fileIds: args[0] };
-                                    break;
-                                case 'getFileTypesByCooperative':
-                                    params = { coopId: args[0] };
                                     break;
                                 // ✅ Title Edit Requests (ระบบเสนอแก้ไขชื่อเรื่อง)
                                 case 'requestTitleEdit':

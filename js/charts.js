@@ -413,29 +413,91 @@ function renderCoopSummaryTable(data, totalFiles, filter = 'all') {
 
 
 // ========== File Type Breakdown Modal Functions ==========
-function showFileTypeBreakdown(coopId, coopName) {
+let currentFileTypeData = [];
+let currentFileTypeMeta = {
+  coopId: '',
+  coopName: '',
+  peerGroup: '',
+  peerGroupCount: 0,
+  staleYearsThreshold: 5
+};
+let currentFileTypeSortMode = 'order'; // 'order' | 'attention' | 'count'
+let fileTypeModalEventsBound = false;
+
+function bindFileTypeModalEvents() {
+  if (fileTypeModalEventsBound) return;
+  const contentEl = document.getElementById('file-type-modal-content');
+  if (!contentEl) return;
+  fileTypeModalEventsBound = true;
+
+  contentEl.addEventListener('click', (e) => {
+    const actionBtn = e.target.closest('[data-ftm-action]');
+    if (!actionBtn) return;
+    const action = actionBtn.dataset.ftmAction;
+    const typeId = actionBtn.dataset.typeid;
+    if (action === 'set-na' && typeId) {
+      promptSetCoopTypeNA(typeId);
+    } else if (action === 'unset-na' && typeId) {
+      confirmUnsetCoopTypeNA(typeId);
+    } else if (action === 'sort') {
+      sortFileTypeModal(actionBtn.dataset.sortMode || 'order');
+    }
+  });
+}
+
+function canManageCoopTypeNA() {
+  return !!(appState.currentUser && ['admin', 'subadmin', 'officer'].includes(appState.currentUser.Role));
+}
+
+function escapeFtmHtml(str) {
+  if (typeof escapeHtml === 'function') return escapeHtml(String(str ?? ''));
+  return String(str ?? '')
+    .replace(/&/g, '&amp;')
+    .replace(/</g, '&lt;')
+    .replace(/>/g, '&gt;')
+    .replace(/"/g, '&quot;');
+}
+
+function showFileTypeBreakdown(coopId, coopName, silent = false) {
   const modal = document.getElementById('file-type-modal');
   const coopNameEl = document.getElementById('file-type-modal-coop-name');
   const contentEl = document.getElementById('file-type-modal-content');
+  if (!modal || !contentEl) return;
 
-  // Show modal with loading state
-  coopNameEl.textContent = coopName;
-  contentEl.innerHTML = `
-    <div class="flex justify-center items-center py-8">
-      <div class="animate-spin rounded-full h-8 w-8 border-b-2 border-blue-600"></div>
-    </div>
-  `;
-  modal.classList.add('flex');
+  bindFileTypeModalEvents();
 
-  // Fetch data from backend
+  currentFileTypeMeta = {
+    ...currentFileTypeMeta,
+    coopId: String(coopId || ''),
+    coopName: String(coopName || '')
+  };
+
+  if (coopNameEl) coopNameEl.textContent = coopName;
+  if (!silent) {
+    contentEl.innerHTML = `
+      <div class="flex justify-center items-center py-8">
+        <div class="animate-spin rounded-full h-8 w-8 border-b-2 border-blue-600"></div>
+      </div>
+    `;
+    modal.classList.add('flex');
+  }
+
   google.script.run
     .withSuccessHandler(response => {
-      if (response.success) {
-        renderFileTypeBreakdown(response.data, coopName);
+      if (response && response.success) {
+        currentFileTypeMeta = {
+          coopId: response.coopId || String(coopId || ''),
+          coopName: response.coopName || String(coopName || ''),
+          peerGroup: response.peerGroup || 'ไม่ระบุกลุ่ม',
+          peerGroupCount: response.peerGroupCount || 1,
+          staleYearsThreshold: response.staleYearsThreshold || 5
+        };
+        if (coopNameEl) coopNameEl.textContent = currentFileTypeMeta.coopName;
+        renderFileTypeBreakdown(response.data || [], currentFileTypeMeta);
       } else {
         contentEl.innerHTML = `
           <div class="text-center py-8 text-brick">
-            <p>เกิดข้อผิดพลาด: ${response.message}</p>
+            <p>เกิดข้อผิดพลาด: ${escapeFtmHtml((response && response.message) || 'ไม่สามารถโหลดข้อมูลได้')}</p>
           </div>
         `;
       }
@@ -443,128 +505,194 @@ function showFileTypeBreakdown(coopId, coopName) {
     .withFailureHandler(error => {
       contentEl.innerHTML = `
         <div class="text-center py-8 text-brick">
-          <p>เกิดข้อผิดพลาด: ${error.message}</p>
+          <p>เกิดข้อผิดพลาด: ${escapeFtmHtml(error && error.message ? error.message : String(error))}</p>
         </div>
       `;
     })
     .getFileTypesByCooperative(coopId);
 }
 
-// Store current file type data for sorting
-let currentFileTypeData = [];
-let currentFileTypeSortMode = 'count'; // 'count' or 'order'
+function getFileTypeAttentionRank(item) {
+  if (item.isNA) return 3;
+  if (item.count > 0 && item.isStale) return 0;
+  if (item.count === 0) return 1;
+  return 2;
+}
 
-function renderFileTypeBreakdown(data, coopName) {
+function renderFileTypeBreakdown(data, meta) {
   const contentEl = document.getElementById('file-type-modal-content');
-  const totalFiles = data.reduce((sum, item) => sum + item.count, 0);
+  if (!contentEl) return;
 
-  // Store data for sorting
-  currentFileTypeData = data;
+  bindFileTypeModalEvents();
 
-  if (totalFiles === 0) {
+  const resolvedMeta = meta && typeof meta === 'object' ? meta : currentFileTypeMeta;
+  currentFileTypeData = Array.isArray(data) ? data : [];
+
+  if (currentFileTypeData.length === 0) {
     contentEl.innerHTML = `
       <div class="text-center py-8 text-warm-500">
         <svg class="w-16 h-16 mx-auto mb-4 text-gray-300" fill="none" stroke="currentColor" viewBox="0 0 24 24">
           <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"></path>
         </svg>
-        <p class="font-medium">ไม่มีไฟล์ในระบบ</p>
+        <p class="font-medium">ไม่พบหมวดเอกสารในระบบ</p>
       </div>
     `;
     return;
   }
 
+  const totalFiles = currentFileTypeData.reduce((sum, item) => sum + (Number(item.count) || 0), 0);
+  const hasFilesCategories = currentFileTypeData.filter(item => (Number(item.count) || 0) > 0 && !item.isNA).length;
+  const staleCategories = currentFileTypeData.filter(item => (Number(item.count) || 0) > 0 && item.isStale && !item.isNA).length;
+  const naCategories = currentFileTypeData.filter(item => !!item.isNA).length;
+  const staleYears = resolvedMeta.staleYearsThreshold || 5;
+  const peerGroupLabel = resolvedMeta.peerGroup || 'กลุ่มเดียวกัน';
+  const peerGroupCount = resolvedMeta.peerGroupCount || 1;
+  const canEditNA = canManageCoopTypeNA();
+
   // Sort data based on mode
-  let sortedData = [...data];
+  const sortedData = [...currentFileTypeData];
   if (currentFileTypeSortMode === 'count') {
-    sortedData.sort((a, b) => b.count - a.count);
-  } else {
-    // Sort by typeId (document order)
+    sortedData.sort((a, b) => (Number(b.count) || 0) - (Number(a.count) || 0));
+  } else if (currentFileTypeSortMode === 'attention') {
     sortedData.sort((a, b) => {
-      const aId = parseInt(a.typeId) || 999;
-      const bId = parseInt(b.typeId) || 999;
+      const rankDiff = getFileTypeAttentionRank(a) - getFileTypeAttentionRank(b);
+      if (rankDiff !== 0) return rankDiff;
+      if (getFileTypeAttentionRank(a) === 1) {
+        return (Number(b.peerAdoptionPercent) || 0) - (Number(a.peerAdoptionPercent) || 0);
+      }
+      if (getFileTypeAttentionRank(a) === 0) {
+        return (Number(b.latestAgeYears) || 0) - (Number(a.latestAgeYears) || 0);
+      }
+      const aId = parseInt(a.typeId, 10) || 999;
+      const bId = parseInt(b.typeId, 10) || 999;
+      return aId - bId;
+    });
+  } else {
+    sortedData.sort((a, b) => {
+      const aId = parseInt(a.typeId, 10) || 999;
+      const bId = parseInt(b.typeId, 10) || 999;
       return aId - bId;
     });
   }
 
   let html = `
-    <div class="mb-4 p-3 bg-warm-50 rounded-lg flex justify-between items-center">
-      <p class="text-sm text-accent">
-        <span class="font-semibold">รวมทั้งหมด:</span> ${totalFiles.toLocaleString()} ไฟล์
-      </p>
+    <div class="ftm-summary-bar">
+      <span class="ftm-pill ftm-pill-peer">กลุ่มเทียบเคียง: ${escapeFtmHtml(peerGroupLabel)} (${peerGroupCount} แห่ง)</span>
+      <span class="ftm-pill ftm-pill-total">รวม ${totalFiles.toLocaleString()} ไฟล์</span>
+      <span class="ftm-pill ftm-pill-ok">มีแล้ว ${hasFilesCategories} หมวด</span>
+      ${staleCategories > 0 ? `<span class="ftm-pill ftm-pill-stale">⚠️ เก่าเกิน ${staleYears} ปี: ${staleCategories} หมวด</span>` : ''}
+      ${naCategories > 0 ? `<span class="ftm-pill ftm-pill-na">➖ ไม่ได้ใช้ (N/A): ${naCategories} หมวด</span>` : ''}
     </div>
-    <div class="mb-3 flex gap-2">
-      <button onclick="sortFileTypeModal('order')" 
-        class="flex-1 px-3 py-2 text-xs font-medium rounded-lg transition-all ${currentFileTypeSortMode === 'order' ? 'bg-accent text-white' : 'bg-warm-100 text-warm-600 hover:bg-warm-200'}">
-        📋 ลำดับแฟ้มเอกสาร
+  `;
+
+  if (totalFiles === 0) {
+    html += `
+      <div class="ftm-empty-notice">
+        <span>ℹ️ ยังไม่มีไฟล์ในระบบสำหรับสหกรณ์นี้ — สามารถตรวจสอบหมวดเอกสารและกด “ไม่ได้ใช้ (N/A)” ได้ด้านล่าง</span>
+      </div>
+    `;
+  }
+
+  html += `
+    <div class="ftm-sort-bar">
+      <button type="button" data-ftm-action="sort" data-sort-mode="order"
+        class="ftm-sort-btn ${currentFileTypeSortMode === 'order' ? 'is-active' : ''}">
+        📋 ลำดับแฟ้ม
       </button>
-      <button onclick="sortFileTypeModal('count')" 
-        class="flex-1 px-3 py-2 text-xs font-medium rounded-lg transition-all ${currentFileTypeSortMode === 'count' ? 'bg-accent text-white' : 'bg-warm-100 text-warm-600 hover:bg-warm-200'}">
-        📊 ลำดับจำนวนไฟล์
+      <button type="button" data-ftm-action="sort" data-sort-mode="attention"
+        class="ftm-sort-btn ${currentFileTypeSortMode === 'attention' ? 'is-active' : ''}">
+        ⚠️ ควรตรวจก่อน
+      </button>
+      <button type="button" data-ftm-action="sort" data-sort-mode="count"
+        class="ftm-sort-btn ${currentFileTypeSortMode === 'count' ? 'is-active' : ''}">
+        📊 จำนวนไฟล์
       </button>
     </div>
     <div class="space-y-2">
   `;
 
   sortedData.forEach(item => {
-    const hasFiles = item.count > 0;
-    const average = item.average || 0;
+    const count = Number(item.count) || 0;
+    const hasFiles = count > 0;
+    const peerPercent = Math.min(100, Math.max(0, Number(item.peerAdoptionPercent) || 0));
+    const peerAvg = Number(item.peerAverage ?? item.average) || 0;
+    const peerAdoptionCount = Number(item.peerAdoptionCount) || 0;
+    const peerTotal = Number(item.peerTotalInGroup) || 1;
+    const safeTypeId = escapeFtmHtml(String(item.typeId ?? ''));
+    const safeTypeName = escapeFtmHtml(item.typeName || `ประเภท ${item.typeId}`);
+    const canToggleNA = canEditNA && String(item.typeId) !== 'unknown';
 
-    // คำนวณ % เทียบกับค่าเฉลี่ย (ค่าเฉลี่ย = 100%)
-    const barPercent = average > 0 ? Math.min((item.count / average) * 100, 100) : 0;
+    let cardClass = 'ftm-card-empty';
+    let statusClass = 'ftm-status-empty';
+    let statusLabel = '🔍 ยังไม่พบในคลัง';
+    let progressClass = 'ftm-progress-empty';
+    let infoLines = [];
+    let actionHtml = '';
 
-    // เปรียบเทียบกับค่าเฉลี่ย
-    let statusIcon = '';
-    let statusText = '';
-    let barColor = '';
-    let bgColor = '';
-    let badgeColor = '';
-
-    if (item.count >= average && average > 0) {
-      // เพียงพอ - สีเขียว
-      statusIcon = '✅';
-      statusText = 'เพียงพอ';
-      barColor = 'bg-sage';
-      bgColor = 'bg-sage/10 border-sage/20';
-      badgeColor = 'bg-sage/10 text-sage';
-    } else if (item.count >= average * 0.5 && item.count > 0) {
-      // ควรเพิ่ม (50-99%) - สีเหลือง
-      statusIcon = '⚠️';
-      statusText = 'ควรเพิ่ม';
-      barColor = 'bg-amber-400';
-      bgColor = 'bg-amber-50 border-amber-200';
-      badgeColor = 'bg-accent-muted text-accent';
-    } else if (item.count > 0) {
-      // น้อยกว่า 50% - สีแดง
-      statusIcon = '🔴';
-      statusText = 'น้อยกว่า 50%';
-      barColor = 'bg-brick';
-      bgColor = 'bg-brick/10 border-brick/20';
-      badgeColor = 'bg-brick/10 text-brick';
+    if (item.isNA) {
+      cardClass = 'ftm-card-na';
+      statusClass = 'ftm-status-na';
+      statusLabel = '➖ ไม่ได้กำหนดใช้ (N/A)';
+      if (item.naNote) {
+        infoLines.push(`<span class="ftm-na-note">เหตุผล: ${escapeFtmHtml(item.naNote)}</span>`);
+      }
+      if (item.naUpdatedBy || item.naUpdatedAt) {
+        const who = item.naUpdatedBy ? escapeFtmHtml(item.naUpdatedBy) : 'เจ้าหน้าที่';
+        const when = item.naUpdatedAt ? ` · ${escapeFtmHtml(item.naUpdatedAt)}` : '';
+        infoLines.push(`<span class="ftm-na-note">บันทึกโดย: ${who}${when}</span>`);
+      }
+      if (canToggleNA) {
+        actionHtml = `<button type="button" data-ftm-action="unset-na" data-typeid="${safeTypeId}" class="ftm-na-btn-undo">ยกเลิก N/A</button>`;
+      }
+    } else if (hasFiles && item.isStale) {
+      cardClass = 'ftm-card-stale';
+      statusClass = 'ftm-status-stale';
+      statusLabel = '⚠️ ควรตรวจอัปเดต';
+      progressClass = 'ftm-progress-stale';
+      const ageText = item.latestAgeYears !== null && item.latestAgeYears !== undefined
+        ? ` (เก่ากว่า ${item.latestAgeYears} ปี)`
+        : ` (เก่าเกิน ${staleYears} ปี)`;
+      infoLines.push(`<span class="ftm-meta-warn">ฉบับล่าสุด: ${escapeFtmHtml(item.latestHoldDate)}${ageText}</span>`);
+      infoLines.push(`<span>กลุ่มเดียวกันมี ${peerPercent}% (${peerAdoptionCount}/${peerTotal} แห่ง · เฉลี่ย ${peerAvg} ไฟล์)</span>`);
+    } else if (hasFiles) {
+      cardClass = 'ftm-card-ok';
+      statusClass = 'ftm-status-ok';
+      statusLabel = '✅ มีในคลังแล้ว';
+      progressClass = 'ftm-progress-ok';
+      if (item.latestHoldDate) {
+        infoLines.push(`<span>ฉบับล่าสุด: ${escapeFtmHtml(item.latestHoldDate)}${item.staleFileCount > 0 ? ` · มีฉบับเก่าเกิน ${staleYears} ปี ${item.staleFileCount} ไฟล์` : ''}</span>`);
+      } else {
+        infoLines.push(`<span>ยังไม่ระบุวันที่เอกสาร (HoldDate)</span>`);
+      }
+      infoLines.push(`<span>กลุ่มเดียวกันมี ${peerPercent}% (${peerAdoptionCount}/${peerTotal} แห่ง · เฉลี่ย ${peerAvg} ไฟล์)</span>`);
     } else {
-      // ขาดเอกสาร (0 ไฟล์) - สีเทา
-      statusIcon = '📝';
-      statusText = 'ขาดเอกสาร';
-      barColor = 'bg-warm-400';
-      bgColor = 'bg-warm-50 border-warm-200';
-      badgeColor = 'bg-warm-100 text-warm-500';
+      cardClass = 'ftm-card-empty';
+      statusClass = 'ftm-status-empty';
+      statusLabel = '🔍 ยังไม่พบในคลัง';
+      progressClass = 'ftm-progress-empty';
+      infoLines.push(`<span>กลุ่ม “${escapeFtmHtml(peerGroupLabel)}” มีหมวดนี้ ${peerPercent}% (${peerAdoptionCount}/${peerTotal} แห่ง · เฉลี่ย ${peerAvg} ไฟล์)</span>`);
+      if (canToggleNA) {
+        actionHtml = `<button type="button" data-ftm-action="set-na" data-typeid="${safeTypeId}" class="ftm-na-btn">➖ ไม่ได้ใช้ (N/A)</button>`;
+      }
     }
 
     html += `
-      <div class="flex items-center justify-between p-3 rounded-lg border ${bgColor} transition-all hover:shadow-sm">
-        <div class="flex-1">
-          <div class="flex items-center gap-2">
-            <p class="text-sm font-medium ${hasFiles ? 'text-warm-700' : 'text-warm-400'}">${item.typeName}</p>
-            <span class="text-xs" title="ค่าเฉลี่ย: ${average} ไฟล์">${statusIcon}</span>
-          </div>
-          <div class="mt-1 w-full bg-warm-200 rounded-full h-1.5">
-            <div class="${barColor} h-1.5 rounded-full transition-all" style="width: ${barPercent}%"></div>
+      <div class="ftm-card ${cardClass}">
+        <div class="ftm-card-head">
+          <p class="ftm-card-title">${safeTypeName}</p>
+          <div class="ftm-count-wrap">
+            <span class="ftm-status-badge ${statusClass}">${statusLabel}</span>
+            <span class="ftm-count-badge" title="จำนวนไฟล์ในสหกรณ์นี้">${count.toLocaleString()} ไฟล์</span>
           </div>
         </div>
-        <div class="ml-4 flex items-center gap-2">
-          <span class="px-2 py-1 rounded-full text-xs font-semibold ${badgeColor}">
-            ${hasFiles ? item.count.toLocaleString() : '0'}
-          </span>
-          <span class="text-xs text-warm-500" title="ค่าเฉลี่ย">/${average}</span>
+        ${!item.isNA ? `
+          <div class="ftm-progress-track" title="อัตราการมีหมวดนี้ในกลุ่ม ${escapeFtmHtml(peerGroupLabel)}: ${peerPercent}%">
+            <div class="ftm-progress-fill ${progressClass}" style="width: ${peerPercent}%"></div>
+          </div>
+        ` : ''}
+        <div class="ftm-meta-row">
+          <div class="ftm-meta-info">${infoLines.join('')}</div>
+          ${actionHtml}
         </div>
       </div>
     `;
@@ -574,14 +702,98 @@ function renderFileTypeBreakdown(data, coopName) {
   contentEl.innerHTML = html;
 }
 
+function promptSetCoopTypeNA(typeId) {
+  if (!canManageCoopTypeNA()) {
+    if (typeof showToast === 'function') showToast('กรุณาเข้าสู่ระบบในฐานะเจ้าหน้าที่เพื่อบันทึกสถานะ', 'warning');
+    return;
+  }
+  const item = currentFileTypeData.find(x => String(x.typeId) === String(typeId));
+  const typeName = item ? item.typeName : `ประเภท ${typeId}`;
+  const { coopId, coopName } = currentFileTypeMeta;
+
+  Swal.fire({
+    title: 'ตั้งสถานะ “ไม่ได้กำหนดใช้ (N/A)”',
+    html: `<div class="text-sm text-warm-600 text-left">
+      <p class="mb-1"><strong>สหกรณ์:</strong> ${escapeFtmHtml(coopName)}</p>
+      <p class="mb-2"><strong>หมวดเอกสาร:</strong> ${escapeFtmHtml(typeName)}</p>
+      <p class="text-xs text-warm-500">หมวดนี้จะไม่ถูกนับเป็นตัวหารเมื่อคำนวณสัดส่วนของกลุ่มเทียบเคียง</p>
+    </div>`,
+    input: 'text',
+    inputLabel: 'หมายเหตุ / เหตุผล (ไม่บังคับ)',
+    inputPlaceholder: 'เช่น ไม่ได้ดำเนินธุรกิจรับฝากเงิน / ไม่มีเจ้าหน้าที่จ้าง',
+    inputAttributes: { maxlength: '200' },
+    showCancelButton: true,
+    confirmButtonText: 'บันทึกเป็น N/A',
+    cancelButtonText: 'ยกเลิก',
+    confirmButtonColor: '#c27b53',
+    cancelButtonColor: '#6b6560'
+  }).then(result => {
+    if (!result.isConfirmed) return;
+    const note = (result.value || '').trim();
+    google.script.run
+      .withSuccessHandler(res => {
+        if (res && res.success) {
+          if (typeof showToast === 'function') showToast(res.message || 'บันทึกสถานะ N/A เรียบร้อยแล้ว', 'success');
+          showFileTypeBreakdown(coopId, coopName, true);
+        } else {
+          if (typeof showToast === 'function') showToast((res && res.message) || 'บันทึกไม่สำเร็จ', 'error');
+        }
+      })
+      .withFailureHandler(err => {
+        if (typeof showToast === 'function') showToast('เกิดข้อผิดพลาด: ' + (err && err.message ? err.message : String(err)), 'error');
+      })
+      .setCooperativeTypeNA(coopId, typeId, true, note, appState.currentUser.UserID);
+  });
+}
+
+function confirmUnsetCoopTypeNA(typeId) {
+  if (!canManageCoopTypeNA()) {
+    if (typeof showToast === 'function') showToast('กรุณาเข้าสู่ระบบในฐานะเจ้าหน้าที่เพื่อยกเลิกสถานะ', 'warning');
+    return;
+  }
+  const item = currentFileTypeData.find(x => String(x.typeId) === String(typeId));
+  const typeName = item ? item.typeName : `ประเภท ${typeId}`;
+  const { coopId, coopName } = currentFileTypeMeta;
+
+  Swal.fire({
+    title: 'ยกเลิกสถานะ N/A?',
+    html: `<div class="text-sm text-warm-600">
+      ต้องการยกเลิกสถานะไม่ได้กำหนดใช้ของหมวด<br>
+      <strong>${escapeFtmHtml(typeName)}</strong><br>
+      สำหรับ ${escapeFtmHtml(coopName)} ใช่หรือไม่?
+    </div>`,
+    icon: 'question',
+    showCancelButton: true,
+    confirmButtonText: 'ยืนยันยกเลิก N/A',
+    cancelButtonText: 'ปิด',
+    confirmButtonColor: '#c27b53',
+    cancelButtonColor: '#6b6560'
+  }).then(result => {
+    if (!result.isConfirmed) return;
+    google.script.run
+      .withSuccessHandler(res => {
+        if (res && res.success) {
+          if (typeof showToast === 'function') showToast(res.message || 'ยกเลิกสถานะ N/A เรียบร้อยแล้ว', 'success');
+          showFileTypeBreakdown(coopId, coopName, true);
+        } else {
+          if (typeof showToast === 'function') showToast((res && res.message) || 'ยกเลิกไม่สำเร็จ', 'error');
+        }
+      })
+      .withFailureHandler(err => {
+        if (typeof showToast === 'function') showToast('เกิดข้อผิดพลาด: ' + (err && err.message ? err.message : String(err)), 'error');
+      })
+      .setCooperativeTypeNA(coopId, typeId, false, '', appState.currentUser.UserID);
+  });
+}
+
 function sortFileTypeModal(mode) {
   currentFileTypeSortMode = mode;
-  renderFileTypeBreakdown(currentFileTypeData);
+  renderFileTypeBreakdown(currentFileTypeData, currentFileTypeMeta);
 }
 
 function closeFileTypeModal() {
   const modal = document.getElementById('file-type-modal');
-  modal.classList.remove('flex');
+  if (modal) modal.classList.remove('flex');
 }
 
 function renderAdminFilesPerGroupChart(data) {

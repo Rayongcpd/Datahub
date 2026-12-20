@@ -365,6 +365,9 @@ function renderMenus() {
 
     menuHtml += '<a href="#" data-page="user-guide" class="nav-link px-3 py-2 rounded-lg text-sm font-medium">แนะนำการใช้งาน</a>';
     mobileMenuHtml += '<a href="#" data-page="user-guide" class="nav-link text-warm-700 hover:text-accent block px-3 py-2 rounded-md text-base font-medium transition-colors duration-200">แนะนำการใช้งาน</a>';
+
+    menuHtml += '<a href="#" data-page="stats" class="nav-link px-3 py-2 rounded-lg text-sm font-medium">สถิติ</a>';
+    mobileMenuHtml += '<a href="#" data-page="stats" class="nav-link text-warm-700 hover:text-accent block px-3 py-2 rounded-md text-base font-medium transition-colors duration-200">สถิติ</a>';
   }
 
   if (mainMenu) mainMenu.innerHTML = menuHtml;
