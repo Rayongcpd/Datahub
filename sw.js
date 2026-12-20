@@ -3,7 +3,7 @@
  * Caches Local App Shell + External UI CDNs (Tailwind, Fonts, Icons, Charts)
  */
 
-const CACHE_VERSION = 'v1.0.6';
+const CACHE_VERSION = 'v1.0.7';
 const SHELL_CACHE = `datahub-shell-${CACHE_VERSION}`;
 const CDN_CACHE = `datahub-cdn-${CACHE_VERSION}`;
 
@@ -11,12 +11,12 @@ const APP_SHELL_ASSETS = [
   './',
   './index.html',
   './offline.html',
+  './tailwind.min.css',
   './design-system.css',
   './app-overrides.css',
   './pwa-native.css',
   './pwa-store.js',
   './api-client.js',
-  './js/tailwind-config.js',
   './js/app-core.js',
   './js/pages-render.js',
   './js/charts.js',
@@ -38,7 +38,6 @@ const APP_SHELL_ASSETS = [
 ];
 
 const CDN_HOSTS = [
-  'cdn.tailwindcss.com',
   'cdn.jsdelivr.net',
   'unpkg.com',
   'fonts.googleapis.com',

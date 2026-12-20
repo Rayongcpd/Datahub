@@ -66,8 +66,7 @@ function displayTemplates(templatesList) {
     'ระเบียบสหกรณ์': 'bg-brick text-white'
   };
 
-  container.innerHTML = '';
-  templatesList.forEach(tpl => {
+  container.innerHTML = templatesList.map(tpl => {
     const catColor = categoryColors[tpl.Category] || 'bg-warm-100 text-warm-700';
     const fileBadge = getFileBadgeHTML(`file.${tpl.FileType.toLowerCase()}`);
     
@@ -113,8 +112,8 @@ function displayTemplates(templatesList) {
         </div>
       </div>
     `;
-    container.innerHTML += card;
-  });
+    return card;
+  }).join('');
   lucide.createIcons();
 }
 

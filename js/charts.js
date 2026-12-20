@@ -1,7 +1,36 @@
 // =================================================================
+// CHART.JS LAZY LOADER
+// =================================================================
+const CHARTJS_CDN_URL = 'https://cdn.jsdelivr.net/npm/chart.js@4/dist/chart.umd.min.js';
+let _chartJsLoadPromise = null;
+
+function ensureChartJS() {
+  if (typeof Chart !== 'undefined') return Promise.resolve(Chart);
+  if (_chartJsLoadPromise) return _chartJsLoadPromise;
+  _chartJsLoadPromise = new Promise((resolve, reject) => {
+    const script = document.createElement('script');
+    script.src = CHARTJS_CDN_URL;
+    script.async = true;
+    script.onload = () => resolve(window.Chart);
+    script.onerror = (err) => {
+      _chartJsLoadPromise = null;
+      reject(err || new Error('Failed to load Chart.js'));
+    };
+    document.head.appendChild(script);
+  });
+  return _chartJsLoadPromise;
+}
+
+// =================================================================
 // CHART RENDERING
 // =================================================================
 function renderFilesPerGroupChart(data) {
+  if (typeof Chart === 'undefined') {
+    ensureChartJS()
+      .then(() => renderFilesPerGroupChart(data))
+      .catch(err => console.error('Chart.js load failed:', err));
+    return;
+  }
   const ctx = document.getElementById('filesPerGroupChart').getContext('2d');
   if (appState.charts.filesPerGroup) appState.charts.filesPerGroup.destroy();
 
@@ -70,6 +99,12 @@ function renderFilesPerGroupChart(data) {
 }
 
 function renderSatisfactionChart(data) {
+  if (typeof Chart === 'undefined') {
+    ensureChartJS()
+      .then(() => renderSatisfactionChart(data))
+      .catch(err => console.error('Chart.js load failed:', err));
+    return;
+  }
   const ctx = document.getElementById('satisfactionChart').getContext('2d');
   if (appState.charts.satisfaction) appState.charts.satisfaction.destroy();
 
@@ -138,6 +173,12 @@ function renderSatisfactionChart(data) {
 
 // ========== Cooperative Comparison Charts ==========
 function renderFilesPerCoopChart(data) {
+  if (typeof Chart === 'undefined') {
+    ensureChartJS()
+      .then(() => renderFilesPerCoopChart(data))
+      .catch(err => console.error('Chart.js load failed:', err));
+    return;
+  }
   const ctx = document.getElementById('filesPerCoopChart');
   if (!ctx) return;
   if (appState.charts.filesPerCoop) appState.charts.filesPerCoop.destroy();
@@ -204,6 +245,12 @@ function renderFilesPerCoopChart(data) {
 }
 
 function renderDownloadsPerCoopChart(data) {
+  if (typeof Chart === 'undefined') {
+    ensureChartJS()
+      .then(() => renderDownloadsPerCoopChart(data))
+      .catch(err => console.error('Chart.js load failed:', err));
+    return;
+  }
   const ctx = document.getElementById('downloadsPerCoopChart');
   if (!ctx) return;
   if (appState.charts.downloadsPerCoop) appState.charts.downloadsPerCoop.destroy();
@@ -302,7 +349,7 @@ function renderCoopSummaryTable(data, totalFiles, filter = 'all') {
   if (countCoop) countCoop.textContent = coopCount;
   if (countGroup) countGroup.textContent = groupCount;
 
-  filteredData.forEach((coop, index) => {
+  const rowsHtml = filteredData.map((coop, index) => {
     const percentage = totalFiles > 0 ? ((coop.count / totalFiles) * 100).toFixed(1) : 0;
     const progressWidth = Math.min(percentage, 100);
 
@@ -315,7 +362,7 @@ function renderCoopSummaryTable(data, totalFiles, filter = 'all') {
     }
 
     const displayName = coop.coopName === 'SHARED_CENTER' ? 'ส่วนกลาง' : coop.coopName;
-    tbody.innerHTML += `
+    return `
       <tr class="hover:bg-warm-50 transition-colors duration-150">
         <td class="px-4 py-3 text-warm-600" data-label="ลำดับ">${index + 1}</td>
         <td class="px-4 py-3 font-medium text-warm-800" data-label="ชื่อ">
@@ -347,6 +394,7 @@ function renderCoopSummaryTable(data, totalFiles, filter = 'all') {
       </tr>
     `;
   });
+  tbody.innerHTML = rowsHtml.join('');
 
   // Setup filter button events
   document.querySelectorAll('.coop-filter-btn').forEach(btn => {
@@ -537,6 +585,12 @@ function closeFileTypeModal() {
 }
 
 function renderAdminFilesPerGroupChart(data) {
+  if (typeof Chart === 'undefined') {
+    ensureChartJS()
+      .then(() => renderAdminFilesPerGroupChart(data))
+      .catch(err => console.error('Chart.js load failed:', err));
+    return;
+  }
   const ctx = document.getElementById('adminFilesPerGroupChart').getContext('2d');
   if (appState.charts.adminFiles) appState.charts.adminFiles.destroy();
 
@@ -573,6 +627,12 @@ function renderAdminFilesPerGroupChart(data) {
 }
 
 function renderofficerFilesPerGroupChart(data) {
+  if (typeof Chart === 'undefined') {
+    ensureChartJS()
+      .then(() => renderofficerFilesPerGroupChart(data))
+      .catch(err => console.error('Chart.js load failed:', err));
+    return;
+  }
   const ctx = document.getElementById('officerFilesPerGroupChart').getContext('2d');
   if (appState.charts.officerFiles) appState.charts.officerFiles.destroy();
 

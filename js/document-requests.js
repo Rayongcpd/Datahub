@@ -114,12 +114,11 @@ function showCreateRequestModal() {
     // Populate dropdowns
     const assignedSelect = document.getElementById('req-assigned-to');
     if (assignedSelect) {
-      assignedSelect.innerHTML = '<option value="">-- เลือกผู้รับผิดชอบ --</option>';
-      (appState.allUsers || []).forEach(u => {
-        if (u && u.UserID) {
-          assignedSelect.innerHTML += `<option value="${u.UserID}">${u.FullName || u.UserID}</option>`;
-        }
-      });
+      assignedSelect.innerHTML = '<option value="">-- เลือกผู้รับผิดชอบ --</option>' +
+        (appState.allUsers || [])
+          .filter(u => u && u.UserID)
+          .map(u => `<option value="${u.UserID}">${u.FullName || u.UserID}</option>`)
+          .join('');
     }
 
     // Reset form
@@ -222,17 +221,17 @@ function showRequestDetail(requestId) {
 
       // Action buttons
       const actionsEl = document.getElementById('req-detail-actions');
-      actionsEl.innerHTML = '';
+      const actionButtonsHtml = [];
 
       // ผู้รับมอบหมาย หรือ admin/subadmin สามารถกด "รับเรื่อง" ได้
       if ((appState.currentUser.UserID === request.AssignedTo ||
         appState.currentUser.Role === 'admin' ||
         appState.currentUser.Role === 'subadmin') && request.Status === 'pending') {
-        actionsEl.innerHTML += `
+        actionButtonsHtml.push(`
           <button onclick="updateRequestStatus('in_progress')" 
             class="px-3 py-1 bg-accent text-white rounded-lg text-sm hover:bg-accent">
             รับเรื่อง
-          </button>`;
+          </button>`);
       }
 
       const currentUser = appState.currentUser;
@@ -243,21 +242,22 @@ function showRequestDetail(requestId) {
       // 1. ปุ่ม "เสร็จสิ้น" ผู้ขอ, ผู้รับผิดชอบ หรือ Admin กดได้ (ถ้ายังไม่เสร็๋จ)
       const isAssignee = currentUser.UserID === request.AssignedTo;
       if ((isRequester || isAssignee || isAdmin) && !isCompleted) {
-        actionsEl.innerHTML += `
+        actionButtonsHtml.push(`
           <button onclick="markRequestCompleted()" 
             class="px-3 py-1 bg-sage/100 text-white rounded-lg text-sm hover:bg-sage">
             ✓ เสร็จสิ้น
-          </button>`;
+          </button>`);
       }
 
       // 2. ปุ่ม "ลบคำขอ" เฉพาะ Admin/Subadmin และต้องเสร็จแล้วเท่านั้น
       if (isAdmin && isCompleted) {
-        actionsEl.innerHTML += `
+        actionButtonsHtml.push(`
           <button onclick="deleteRequest('${request.RequestID}')" 
             class="px-3 py-1 bg-brick/10 text-brick border border-brick/20 rounded-lg text-sm hover:bg-brick/10">
             🗑️ ลบคำขอ
-          </button>`;
+          </button>`);
       }
+      actionsEl.innerHTML = actionButtonsHtml.join('');
 
       // Chat messages
       const chatEl = document.getElementById('req-detail-chat');

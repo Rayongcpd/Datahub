@@ -25,12 +25,11 @@
 
     function populateGroupFilters() {
       const selects = [document.getElementById('home-group-filter'), document.getElementById('admin-group-filter')];
+      const optionsHtml = '<option value="all">ทุกกลุ่มงาน</option>' +
+        appState.allGroups.map(group => `<option value="${group.GroupID}">${group.GroupName}</option>`).join('');
       selects.forEach(select => {
         if (!select) return;
-        select.innerHTML = '<option value="all">ทุกกลุ่มงาน</option>';
-        appState.allGroups.forEach(group => {
-          select.innerHTML += `<option value="${group.GroupID}">${group.GroupName}</option>`;
-        });
+        select.innerHTML = optionsHtml;
       });
     }
 
@@ -40,26 +39,23 @@
         document.getElementById('group-type-filter'),
         document.getElementById('admin-type-filter') // ✅ เพิ่ม admin filter
       ];
+      const optionsHtml = '<option value="all">ทุกประเภทเอกสาร</option>' +
+        appState.allTypes.map(type => `<option value="${type.ID}">${type.ประเภท}</option>`).join('');
       selects.forEach(select => {
         if (!select) return;
-        select.innerHTML = '<option value="all">ทุกประเภทเอกสาร</option>';
-        appState.allTypes.forEach(type => {
-          select.innerHTML += `<option value="${type.ID}">${type.ประเภท}</option>`;
-        });
+        select.innerHTML = optionsHtml;
       });
     }
 
     function populateGroupDropdown(selectElement) {
       if (!selectElement) return;
-      selectElement.innerHTML = '<option value="">-- เลือกกลุ่มงาน --</option>';
-      appState.allGroups.forEach(group => {
-        selectElement.innerHTML += `<option value="${group.GroupID}">${group.GroupName}</option>`;
-      });
+      selectElement.innerHTML = '<option value="">-- เลือกกลุ่มงาน --</option>' +
+        appState.allGroups.map(group => `<option value="${group.GroupID}">${group.GroupName}</option>`).join('');
     }
 
     function populateTypeDropdown(selectElement) {
       if (!selectElement) return;
-      selectElement.innerHTML = '<option value="">-- เลือกประเภทเอกสาร --</option>';
+      const defaultOption = '<option value="">-- เลือกประเภทเอกสาร --</option>';
 
       // ✅ ถ้าเป็น officer ให้ filter ตามประเภทเอกสารที่ user นั้นดูแล
       if (appState.currentUser && appState.currentUser.Role === 'officer') {
@@ -68,18 +64,17 @@
           .filter(map => map.UserID === userId)
           .map(map => map.TypeID);
 
-        appState.allTypes
-          .filter(type => allowedTypes.includes(type.ID))
-          .forEach(type => {
-            selectElement.innerHTML += `<option value="${type.ID}">${type.ประเภท}</option>`;
-          });
+        selectElement.innerHTML = defaultOption +
+          appState.allTypes
+            .filter(type => allowedTypes.includes(type.ID))
+            .map(type => `<option value="${type.ID}">${type.ประเภท}</option>`)
+            .join('');
         return;
       }
 
       // ✅ ถ้าเป็น admin ให้เห็นทุกประเภท
-      appState.allTypes.forEach(type => {
-        selectElement.innerHTML += `<option value="${type.ID}">${type.ประเภท}</option>`;
-      });
+      selectElement.innerHTML = defaultOption +
+        appState.allTypes.map(type => `<option value="${type.ID}">${type.ประเภท}</option>`).join('');
     }
 
     function renderPagination(containerId, currentPage, totalPages, tableKey) {

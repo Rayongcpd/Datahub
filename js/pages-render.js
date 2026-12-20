@@ -91,7 +91,7 @@
         { bg: 'bg-warm-100', text: 'text-warm-800' }
       ];
 
-      paginatedFiles.forEach((file, index) => {
+      const rowsHtml = paginatedFiles.map((file, index) => {
         const fileDetails = JSON.parse(file.FileDetails || '[]');
         let downloadButtons = fileDetails.map(f => {
           return `<div class="action-btn-group mb-2">
@@ -147,8 +147,9 @@
     <td class="px-6 py-4 whitespace-nowrap text-sm font-medium" data-label="ไฟล์แนบ">${downloadButtons}</td>
   </tr>
 `;
-        tbody.innerHTML += row;
+        return row;
       });
+      tbody.innerHTML = rowsHtml.join('');
       renderPagination('home-pagination', currentPage, totalPages, 'home');
       lucide.createIcons();
     }
@@ -207,7 +208,7 @@
         return;
       }
 
-      paginatedFiles.forEach((file, index) => {
+      const groupRowsHtml = paginatedFiles.map((file, index) => {
         const fileDetails = JSON.parse(file.FileDetails || '[]');
         let downloadButtons = fileDetails.map(f => {
           return `<div class="action-btn-group mb-2">
@@ -257,8 +258,9 @@
         <td class="px-6 py-4 whitespace-nowrap text-sm font-medium" data-label="ไฟล์แนบ">${downloadButtons}</td>
       </tr>
     `;
-        tbody.innerHTML += row;
+        return row;
       });
+      tbody.innerHTML = groupRowsHtml.join('');
       renderPagination('group-pagination', currentPage, totalPages, 'group');
       lucide.createIcons();
     }
@@ -645,9 +647,7 @@ function renderUsersTable() {
           if (response.success) {
             appState.allUsers = response.data;
             const tbody = document.getElementById('users-table-body');
-            tbody.innerHTML = '';
-            appState.allUsers.forEach(user => {
-              const row = `
+            tbody.innerHTML = appState.allUsers.map(user => `
               <tr>
                 <td class="px-6 py-4 whitespace-nowrap text-sm font-medium text-warm-700">${user.FullName}</td>
                 <td class="px-6 py-4 whitespace-nowrap text-sm text-warm-500">${user.Username}</td>
@@ -658,9 +658,7 @@ function renderUsersTable() {
                   <button data-userid="${user.UserID}" class="delete-user-btn text-brick hover:text-brick"><i data-lucide="trash-2" class="w-5 h-5"></i></button>
                 </td>
               </tr>
-            `;
-              tbody.innerHTML += row;
-            });
+            `).join('');
             lucide.createIcons();
           } else {
             showToast(response.message, 'error');
@@ -684,7 +682,7 @@ function renderUsersTable() {
         { bg: 'bg-warm-100', text: 'text-warm-800' }
       ];
 
-      appState.allGroups.forEach((group, index) => {
+      const groupsRowsHtml = appState.allGroups.map((group, index) => {
         const color = colors[index % colors.length];
         const groupBadge = `<span class="${color.bg} ${color.text} inline-flex items-center px-2.5 py-1 rounded-full text-xs font-medium border border-current/10 shadow-sm">${group.GroupName}</span>`;
 
@@ -698,8 +696,9 @@ function renderUsersTable() {
         </td>
       </tr>
     `;
-        tbody.innerHTML += row;
+        return row;
       });
+      tbody.innerHTML = groupsRowsHtml.join('');
       lucide.createIcons();
     }
 
@@ -758,7 +757,7 @@ function renderUsersTable() {
         thead.insertBefore(th, thead.firstChild);
       }
 
-      paginatedFiles.forEach(file => {
+      const adminRowsHtml = paginatedFiles.map(file => {
         const fileDetails = JSON.parse(file.FileDetails || '[]');
         let downloadButtons = fileDetails.map(f => {
           return `<div class="action-btn-group mb-2">
@@ -812,8 +811,9 @@ function renderUsersTable() {
     </td>
   </tr>
 `;
-        tbody.innerHTML += row;
+        return row;
       });
+      tbody.innerHTML = adminRowsHtml.join('');
       renderPagination('admin-files-pagination', currentPage, totalPages, 'adminFiles');
 
       // Re-bind events for new checkboxes
@@ -907,7 +907,7 @@ function renderUsersTable() {
         { bg: 'bg-slate-100', text: 'text-slate-900 font-bold' }
       ];
 
-      paginatedFiles.forEach(file => {
+      const officerRowsHtml = paginatedFiles.map(file => {
         const fileDetails = JSON.parse(file.FileDetails || '[]');
         let downloadButtons = fileDetails.map(f => {
           return `<div class="action-btn-group mb-2">
@@ -968,8 +968,9 @@ function renderUsersTable() {
    </tr>
   `;
 
-        tbody.innerHTML += row;
+        return row;
       });
+      tbody.innerHTML = officerRowsHtml.join('');
       renderPagination('officer-files-pagination', currentPage, totalPages, 'officerFiles');
       lucide.createIcons(); // ✅ โหลด icons ให้แน่ใจว่าแสดงผล
     }
@@ -1025,6 +1026,12 @@ function renderUsersTable() {
     }
 
     function renderSubadminFilesPerGroupChart(data) {
+      if (typeof Chart === 'undefined') {
+        ensureChartJS()
+          .then(() => renderSubadminFilesPerGroupChart(data))
+          .catch(err => console.error('Chart.js load failed:', err));
+        return;
+      }
       const ctx = document.getElementById('subadminFilesPerGroupChart')?.getContext('2d');
       if (!ctx) return;
 
@@ -1100,7 +1107,7 @@ function renderUsersTable() {
         { bg: 'bg-slate-100', text: 'text-slate-900 font-bold' }
       ];
 
-      paginatedFiles.forEach((file, index) => {
+      const subadminRowsHtml = paginatedFiles.map((file, index) => {
         const groupIndex = appState.allGroups.findIndex(g => g.GroupID === file.GroupID);
         const color = groupIndex !== -1 ? colors[groupIndex % colors.length] : { bg: 'bg-warm-500', text: 'text-white' };
         const groupBadge = `<span class="${color.bg} ${color.text} inline-flex items-center px-2.5 py-1 rounded-full text-xs font-medium border border-current/10 shadow-sm">${file.GroupName || 'เอกสารกลาง'}</span>`;
@@ -1151,8 +1158,9 @@ function renderUsersTable() {
       </td>
     </tr>
   `;
-        tbody.innerHTML += row;
+        return row;
       });
+      tbody.innerHTML = subadminRowsHtml.join('');
 
       renderPagination('subadmin-files-pagination', currentPage, totalPages, 'subadminFiles');
       lucide.createIcons();

@@ -232,13 +232,9 @@ function onInitialDataSuccess(response) {
 function populateCoopLists() {
   const adminList = document.getElementById('coop-list');
   const userList = document.getElementById('coop-list-user');
-  if (adminList) adminList.innerHTML = '';
-  if (userList) userList.innerHTML = '';
-  appState.allCoops.forEach(c => {
-    const option = `<option value="${c.CoopName}">`;
-    if (adminList) adminList.innerHTML += option;
-    if (userList) userList.innerHTML += option;
-  });
+  const optionsHtml = appState.allCoops.map(c => `<option value="${c.CoopName}">`).join('');
+  if (adminList) adminList.innerHTML = optionsHtml;
+  if (userList) userList.innerHTML = optionsHtml;
 }
 
 function onFailure(error) {

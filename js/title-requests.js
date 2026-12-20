@@ -762,7 +762,7 @@ function renderDeleteRequestsTable() {
         return;
       }
 
-      res.data.forEach(req => {
+      tbody.innerHTML = res.data.map(req => {
         const user = appState.allUsers.find(u => u.UserID === req.UserID);
         const file = appState.allFiles.find(f => f.FileID === req.FileID);
 
@@ -792,8 +792,8 @@ function renderDeleteRequestsTable() {
           }
   </td>
  </tr>`;
-        tbody.innerHTML += row;
-      });
+        return row;
+      }).join('');
     })
     .withFailureHandler(onFailure)
     .getDeleteRequests();
@@ -829,7 +829,7 @@ function renderRecycleBinTable() {
         return;
       }
 
-      res.data.forEach(file => {
+      tbody.innerHTML = res.data.map(file => {
         const sourceLabels = {
           'manual': 'ลบด้วยตนเอง',
           'auto_delete': 'Auto Delete',
@@ -875,8 +875,8 @@ function renderRecycleBinTable() {
               </button>
             </td>
           </tr>`;
-        tbody.innerHTML += row;
-      });
+        return row;
+      }).join('');
     })
     .withFailureHandler(onFailure)
     .getRecycleBinFiles();

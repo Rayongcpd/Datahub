@@ -5,20 +5,16 @@
 function populateImportGroups() {
   const select = document.getElementById('import-group');
   if (!select) return;
-  select.innerHTML = '<option value="">-- เลือกกลุ่มงาน --</option>';
-  appState.allGroups.forEach(group => {
-    select.innerHTML += `<option value="${group.GroupID}">${group.GroupName}</option>`;
-  });
+  select.innerHTML = '<option value="">-- เลือกกลุ่มงาน --</option>' +
+    appState.allGroups.map(group => `<option value="${group.GroupID}">${group.GroupName}</option>`).join('');
 }
 
 function populateImportUsers() {
   const select = document.getElementById('import-user');
   if (!select) return;
   const currentVal = select.value;
-  select.innerHTML = '<option value="">-- เลือกผู้บันทึก --</option>';
-  (appState.allUsers || []).forEach(user => {
-    select.innerHTML += `<option value="${user.UserID}">${user.FullName} (${user.Role})</option>`;
-  });
+  select.innerHTML = '<option value="">-- เลือกผู้บันทึก --</option>' +
+    (appState.allUsers || []).map(user => `<option value="${user.UserID}">${user.FullName} (${user.Role})</option>`).join('');
 
   const defaultDeptUser = (appState.allUsers || []).find(u => String(u.FullName || '').trim() === 'ฝ่ายบริหาร')
     || (appState.allUsers || []).find(u => String(u.FullName || '').includes('ฝ่ายบริหาร'));
@@ -38,10 +34,8 @@ function populateImportUsers() {
   const autoSelect = document.getElementById('auto-import-user');
   if (autoSelect) {
     const autoCurrentVal = autoSelect.value;
-    autoSelect.innerHTML = '<option value="">-- ฝ่ายบริหาร (ค่าเริ่มต้น) --</option>';
-    (appState.allUsers || []).forEach(user => {
-      autoSelect.innerHTML += `<option value="${user.UserID}">${user.FullName} (${user.Role})</option>`;
-    });
+    autoSelect.innerHTML = '<option value="">-- ฝ่ายบริหาร (ค่าเริ่มต้น) --</option>' +
+      (appState.allUsers || []).map(user => `<option value="${user.UserID}">${user.FullName} (${user.Role})</option>`).join('');
     if (autoCurrentVal && (appState.allUsers || []).some(u => String(u.UserID) === String(autoCurrentVal))) {
       autoSelect.value = autoCurrentVal;
     } else if (defaultDeptUser) {
