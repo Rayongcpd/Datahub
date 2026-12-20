@@ -1,0 +1,475 @@
+/* ===== Claude Design System Overrides ===== */
+
+/* Custom container styling to maximize screen space while maintaining premium aesthetics */
+.container {
+  width: 100% !important;
+  max-width: 100% !important;
+}
+
+@media (min-width: 640px) {
+  .container {
+    max-width: 640px !important;
+  }
+}
+@media (min-width: 768px) {
+  .container {
+    max-width: 768px !important;
+  }
+}
+@media (min-width: 1024px) {
+  .container {
+    max-width: 96% !important;
+  }
+}
+@media (min-width: 1280px) {
+  .container {
+    max-width: 94% !important;
+  }
+}
+@media (min-width: 1536px) {
+  .container {
+    max-width: 1760px !important; /* Cap at 1760px to prevent excessive stretching on very wide monitors */
+  }
+}
+
+.font-heading { font-family: var(--font-heading); }
+
+/* Smooth Transitions */
+.page {
+  display: none;
+  opacity: 0;
+  transform: translateY(10px);
+  transition: opacity 0.3s ease, transform 0.3s ease;
+}
+.page.active {
+  display: block;
+  opacity: 1;
+  transform: translateY(0);
+}
+
+@keyframes fadeIn {
+  from { opacity: 0; transform: translateY(8px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+/* Cards - Minimal */
+.glass-card {
+  background: var(--bg-elevated);
+  border: 1px solid var(--border-subtle);
+  border-radius: 8px;
+}
+
+.card-hover {
+  transition: border-color 0.2s ease;
+}
+
+.card-hover:hover {
+  border-color: var(--border-focus);
+}
+
+/* Skeleton Loading */
+.skeleton {
+  background: linear-gradient(90deg, #f5f0eb 25%, #e7e2dc 50%, #f5f0eb 75%);
+  background-size: 200% 100%;
+  animation: shimmer 1.5s infinite;
+}
+
+@keyframes shimmer {
+  0% { background-position: 200% 0; }
+  100% { background-position: -200% 0; }
+}
+
+/* Modals */
+.modal {
+  display: none;
+  position: fixed;
+  inset: 0;
+  background-color: rgba(45, 42, 38, 0.4);
+  
+  z-index: 1000;
+  align-items: center;
+  justify-content: center;
+  padding: 1rem;
+  animation: modalFadeIn 0.3s ease-out;
+}
+
+.modal.flex {
+  display: flex !important;
+}
+
+.modal-content {
+  background: var(--bg-elevated);
+  border: 1px solid var(--border-subtle);
+  border-radius: 12px;
+  box-shadow: 0 4px 24px rgba(0,0,0,0.08);
+  width: 100%;
+  max-width: 500px;
+  padding: 2rem;
+  position: relative;
+}
+
+@keyframes modalFadeIn {
+  from { opacity: 0; transform: scale(0.95); }
+  to { opacity: 1; transform: scale(1); }
+}
+
+/* Loading Animation - Minimal v2 */
+@keyframes shimmer {
+  0% { background-position: 200% 0; }
+  100% { background-position: -200% 0; }
+}
+  
+/* Dropdown Enhancements */
+#group-dropdown {
+  background: white !important;
+  border: 1px solid var(--border-subtle) !important;
+  box-shadow: 0 10px 25px rgba(45, 42, 38, 0.1) !important;
+  border-radius: 12px !important;
+  padding: 8px !important;
+  min-width: 220px !important;
+}
+
+#group-dropdown a {
+  color: var(--text-primary) !important;
+  padding: 10px 16px !important;
+  border-radius: 8px !important;
+  transition: all 0.2s ease !important;
+  font-size: 0.925rem !important;
+  display: block !important;
+}
+
+#group-dropdown a:hover {
+  background-color: var(--bg-muted) !important;
+  color: var(--accent) !important;
+  padding-left: 20px !important;
+}
+
+/* ===== File type label inside title cell ===== */
+.file-type {
+  display: inline-block;
+  font-size: 0.75rem !important;
+  color: var(--text-secondary) !important;
+  background: var(--bg-muted);
+  border: 1px solid var(--border-subtle);
+  border-radius: 6px;
+  padding: 2px 8px;
+  margin-top: 6px;
+  line-height: 1.4;
+  font-weight: 500;
+}
+
+/* ===== Title: readable size on desktop ===== */
+tbody td[data-label="ชื่อเรื่อง"] {
+  font-size: 0.95rem !important;
+  font-weight: 500;
+  line-height: 1.6;
+}
+
+.file-title {
+  font-size: 0.95rem !important;
+  font-weight: 600;
+  color: var(--text-primary);
+}
+
+.file-subtitle {
+  font-size: 0.8125rem !important;
+  color: var(--text-secondary) !important;
+  margin-top: 3px;
+  font-weight: 400;
+}
+
+.file-hold {
+  font-size: 0.8125rem !important;
+  color: var(--text-tertiary) !important;
+  margin-top: 3px;
+}
+
+.file-coop {
+  font-size: 0.8125rem !important;
+  color: #2b5c3f !important; /* Deep forest green for high contrast & readability in light mode */
+  margin-top: 5px;
+  font-weight: 500;
+  display: flex;
+  align-items: center;
+  gap: 4px;
+}
+
+body[data-theme="dark"] .file-coop {
+  color: #82c99b !important; /* Elegant light sage green for dark mode readability */
+}
+
+/* ===== Group/type: tiny & gray on all screens ===== */
+tbody td[data-label="กลุ่มงาน"],
+tbody td[data-label="ประเภทเอกสาร"],
+tbody td[data-label="ประเภท"] {
+  font-size: 0.875rem !important;
+  color: var(--text-secondary) !important;
+}
+
+/* Allow original colorful badges designed in JS to show correctly */
+tbody td[data-label="กลุ่มงาน"] span,
+tbody td[data-label="ประเภทเอกสาร"] span,
+tbody td[data-label="ประเภท"] span {
+  font-size: 0.75rem !important;
+  padding: 3px 8px !important;
+}
+
+/* ===== Responsive Table — Compact Content Card (Mobile) ===== */
+@media (max-width: 768px) {
+  .responsive-table {
+    display: block;
+    width: 100%;
+    min-width: unset !important;
+  }
+
+  /* Allow cards to fill container without horizontal scroll */
+  .overflow-x-auto:has(> .responsive-table) {
+    overflow-x: visible;
+    padding-left: 0;
+    padding-right: 0;
+  }
+
+  .responsive-table thead {
+    display: none;
+  }
+
+  .responsive-table tbody {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    width: 100%;
+  }
+
+  /* ── Card (each <tr>) ── */
+  .responsive-table tbody tr {
+    display: flex;
+    flex-direction: column;
+    position: relative;
+    border: 1px solid var(--border-subtle);
+    border-radius: 12px;
+    background: var(--bg-elevated);
+    padding: 14px 16px 12px;
+    box-shadow: 0 1px 4px rgba(0, 0, 0, 0.04);
+    transition: transform 0.15s ease, box-shadow 0.15s ease;
+    overflow: hidden;
+  }
+
+  .responsive-table tbody tr::before {
+    /* Thin accent stripe at top */
+    content: '';
+    position: absolute;
+    top: 0;
+    left: 0;
+    right: 0;
+    height: 3px;
+    background: var(--accent);
+    border-radius: 12px 12px 0 0;
+  }
+
+  .responsive-table tbody tr:active {
+    transform: scale(0.98);
+    box-shadow: 0 1px 2px rgba(0, 0, 0, 0.06);
+  }
+
+  /* ── All <td> — reset ── */
+  .responsive-table tbody td {
+    display: block;
+    padding: 0;
+    border-bottom: none;
+    text-align: left !important;
+    font-size: 0.875rem;
+    white-space: normal !important;
+    word-break: break-word;
+    overflow-wrap: anywhere;
+  }
+
+  /* Remove ALL label pseudo-elements (no more "ชื่อเรื่อง", "กลุ่มงาน" labels) */
+  .responsive-table tbody td::before {
+    display: none !important;
+  }
+
+  /* ── Row 1: Sequence # — small muted, top-left ── */
+  .responsive-table tbody td[data-label="ลำดับ"],
+  .responsive-table tbody td[data-label="#"] {
+    order: -2;
+    font-size: 0.7rem;
+    font-weight: 600;
+    color: var(--text-tertiary);
+    letter-spacing: 0.04em;
+    padding-bottom: 8px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+  }
+
+  .responsive-table tbody td[data-label="ลำดับ"]::before,
+  .responsive-table tbody td[data-label="#"]::before {
+    display: inline !important;
+    content: '#';
+    margin-right: 1px;
+    font-weight: 700;
+  }
+
+  /* ── Row 2: Title — hero content, prominent ── */
+  .responsive-table tbody td[data-label="ชื่อเรื่อง"] {
+    order: -1;
+    font-size: 0.925rem;
+    font-weight: 600;
+    line-height: 1.5;
+    color: var(--text-primary);
+    padding-bottom: 8px;
+  }
+
+  .responsive-table tbody td[data-label="ชื่อเรื่อง"] .file-title {
+    font-size: 0.925rem !important;
+    font-weight: 600;
+    line-height: 1.55;
+  }
+
+  .responsive-table tbody td[data-label="ชื่อเรื่อง"] .file-title .title-edit-btn {
+    display: inline-flex;
+    vertical-align: middle;
+  }
+
+  .responsive-table tbody td[data-label="ชื่อเรื่อง"] .file-subtitle {
+    font-size: 0.8rem !important;
+    color: var(--text-secondary) !important;
+    margin-top: 2px;
+  }
+
+  .responsive-table tbody td[data-label="ชื่อเรื่อง"] .file-hold {
+    font-size: 0.75rem !important;
+    color: var(--text-tertiary) !important;
+    margin-top: 2px;
+  }
+
+  .responsive-table tbody td[data-label="ชื่อเรื่อง"] .file-type {
+    font-size: 0.68rem !important;
+    padding: 1px 7px;
+    margin-top: 4px;
+  }
+
+  .responsive-table tbody td[data-label="ชื่อเรื่อง"] .file-coop {
+    font-size: 0.75rem !important;
+    margin-top: 4px;
+    color: var(--text-secondary) !important;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    max-width: 100%;
+  }
+
+  /* ── Row 3: Group badge — inline, compact ── */
+  .responsive-table tbody td[data-label="กลุ่มงาน"],
+  .responsive-table tbody td[data-label="ประเภทเอกสาร"],
+  .responsive-table tbody td[data-label="ประเภท"] {
+    order: 1;
+    padding-top: 8px;
+    padding-bottom: 8px;
+    border-top: 1px solid var(--border-subtle);
+  }
+
+  .responsive-table tbody td[data-label="กลุ่มงาน"] span,
+  .responsive-table tbody td[data-label="ประเภทเอกสาร"] span,
+  .responsive-table tbody td[data-label="ประเภท"] span {
+    font-size: 0.7rem !important;
+    padding: 2px 8px !important;
+  }
+
+  /* ── Row 4: Attachments / Action buttons — bottom, full-width ── */
+  .responsive-table tbody td[data-label="ไฟล์แนบ"] {
+    order: 2;
+    padding-top: 8px;
+    border-top: 1px solid var(--border-subtle);
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+    align-items: center;
+  }
+
+  .responsive-table tbody td[data-label="ไฟล์แนบ"] .action-btn-group {
+    margin-bottom: 0 !important;
+  }
+
+  /* ── Admin columns: uploader, manage ── */
+  .responsive-table tbody td[data-label="ผู้บันทึก"] {
+    order: 3;
+    font-size: 0.75rem;
+    color: var(--text-tertiary);
+    padding-top: 6px;
+  }
+
+  .responsive-table tbody td[data-label="จัดการ"] {
+    order: 4;
+    padding-top: 8px;
+    display: flex;
+    gap: 6px;
+    flex-wrap: wrap;
+  }
+
+  /* ── Entrance animation ── */
+  .responsive-table tbody tr {
+    animation: mobileCardIn 0.3s ease both;
+  }
+
+  @keyframes mobileCardIn {
+    from {
+      opacity: 0;
+      transform: translateY(8px);
+    }
+    to {
+      opacity: 1;
+      transform: translateY(0);
+    }
+  }
+}
+
+/* ===== TITLE EDIT REQUEST STYLES ===== */
+.badge-title-edit {
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+  font-size: 0.68rem;
+  font-weight: 600;
+  padding: 2px 7px;
+  border-radius: 9999px;
+  background: rgba(201, 168, 76, 0.12);
+  color: #a07d1a;
+  border: 1px solid rgba(201, 168, 76, 0.3);
+  vertical-align: middle;
+  white-space: nowrap;
+}
+
+.title-edit-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 22px;
+  height: 22px;
+  border-radius: 5px;
+  border: 1px solid transparent;
+  background: transparent;
+  color: var(--text-tertiary);
+  cursor: pointer;
+  padding: 0;
+  margin-left: 5px;
+  transition: all 0.18s ease;
+  vertical-align: middle;
+  flex-shrink: 0;
+}
+
+.title-edit-btn:hover {
+  color: var(--accent);
+  background: var(--accent-muted);
+  border-color: rgba(194, 123, 83, 0.2);
+  transform: scale(1.1);
+}
+
+.title-edit-btn:active {
+  transform: scale(0.92);
+}
+
+.title-edit-btn svg {
+  width: 12px;
+  height: 12px;
+}
