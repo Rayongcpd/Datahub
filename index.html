@@ -149,6 +149,12 @@
             </div>
           </div>
           <div class="flex items-center gap-2 flex-shrink-0">
+            <!-- New Year 2027 Rayong Countdown Compact Menu -->
+            <button id="ny2027-menu-btn" type="button" class="ny2027-menu-btn focus:outline-none"
+              title="นับถอยหลังปีใหม่ 2027 • ค่ำคืนจังหวัดระยอง" aria-label="นับถอยหลังปีใหม่ 2027">
+              <span class="ny2027-menu-spark" aria-hidden="true">✦</span>
+              <span class="ny2027-menu-label">2027</span>
+            </button>
             <!-- Theme Toggle Button -->
             <button id="theme-toggle-btn" type="button" class="header-icon-btn focus:outline-none" title="เปลี่ยนธีม" aria-label="เปลี่ยนธีม">
               <i data-lucide="moon" class="w-4 h-4"></i>
@@ -2577,6 +2583,7 @@
               <a href="#" data-page="templates-hub" class="nav-link footer-nav-link">แม่แบบเอกสาร</a>
               <a href="#" data-page="user-guide" class="nav-link footer-nav-link">แนะนำการใช้งาน</a>
               <a href="#" data-page="stats" class="nav-link footer-nav-link">สถิติระบบ</a>
+              <a href="#" id="ny2027-footer-link" class="footer-nav-link">นับถอยหลังปีใหม่ 2027</a>
             </div>
           </div>
           <div class="flex flex-col md:items-end gap-2.5">
@@ -3114,6 +3121,15 @@
     </div>
   </div>
 
+  <!-- Rayong New Year 2027 Countdown Full-Screen Overlay -->
+  <div id="ny2027-modal" class="ny2027-modal" role="dialog" aria-modal="true" aria-hidden="true" aria-label="นับถอยหลังปีใหม่ 2027 ค่ำคืนจังหวัดระยอง">
+    <button id="ny2027-close-btn" type="button" class="ny2027-close-btn" aria-label="กลับหน้าคลังไฟล์">
+      <span aria-hidden="true">←</span>
+      <span>กลับหน้าคลังไฟล์</span>
+    </button>
+    <iframe id="ny2027-iframe" class="ny2027-iframe" title="นับถอยหลังปีใหม่ 2027 ค่ำคืนจังหวัดระยอง" src="about:blank"></iframe>
+  </div>
+
   <!-- Modular Application Scripts -->
   <script defer src="js/app-core.js"></script>
   <script defer src="js/pages-render.js"></script>
@@ -3125,6 +3141,7 @@
   <script defer src="js/activity-log.js"></script>
   <script defer src="js/templates-hub.js"></script>
   <script defer src="js/user-guide.js"></script>
+  <script defer src="js/countdown-2027-launcher.js"></script>
 
   <!-- Native-like PWA Controller (Bottom Nav, Sheets, Back Router, Pull-to-Refresh, Service Worker) -->
   <script defer src="pwa-app.js"></script>

@@ -3,13 +3,14 @@
  * Caches Local App Shell + External UI CDNs (Tailwind, Fonts, Icons, Charts)
  */
 
-const CACHE_VERSION = 'v1.0.8';
+const CACHE_VERSION = 'v1.0.9';
 const SHELL_CACHE = `datahub-shell-${CACHE_VERSION}`;
 const CDN_CACHE = `datahub-cdn-${CACHE_VERSION}`;
 
 const APP_SHELL_ASSETS = [
   './',
   './index.html',
+  './countdown-2027.html',
   './offline.html',
   './tailwind.min.css',
   './design-system.css',
@@ -27,6 +28,7 @@ const APP_SHELL_ASSETS = [
   './js/activity-log.js',
   './js/templates-hub.js',
   './js/user-guide.js',
+  './js/countdown-2027-launcher.js',
   './pwa-app.js',
   './manifest.webmanifest',
   './icons/favicon-32.png',
@@ -100,23 +102,27 @@ self.addEventListener('fetch', (event) => {
 
   // 1. Navigation requests (HTML App Shell): Stale-While-Revalidate with Offline Fallback
   if (req.mode === 'navigate') {
+    const isCountdownPage = url.pathname.endsWith('/countdown-2027.html');
+    const shellTarget = isCountdownPage ? './countdown-2027.html' : './index.html';
     event.respondWith(
       (async () => {
         const shellCache = await caches.open(SHELL_CACHE);
-        const cachedIndex = (await shellCache.match('./index.html')) || (await shellCache.match('./'));
+        const cachedPage = isCountdownPage
+          ? await shellCache.match('./countdown-2027.html')
+          : ((await shellCache.match('./index.html')) || (await shellCache.match('./')));
 
         const networkFetch = fetch(req)
           .then((res) => {
             if (res && res.ok) {
-              shellCache.put('./index.html', res.clone());
+              shellCache.put(shellTarget, res.clone());
             }
             return res;
           })
           .catch(() => null);
 
-        if (cachedIndex) {
+        if (cachedPage) {
           event.waitUntil(networkFetch);
-          return cachedIndex;
+          return cachedPage;
         }
 
         const netRes = await networkFetch;

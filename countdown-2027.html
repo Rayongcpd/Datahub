@@ -1,0 +1,2273 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>นับถอยหลังปีใหม่ 2027 • ค่ำคืนจังหวัดระยอง</title>
+  <style>
+    :root {
+      --bg-void: #02050d;
+      --gold-soft: #ffebb8;
+      --gold-warm: #ffc864;
+      --gold-deep: #e29632;
+      --mint-squid: #48f5b5;
+      --text-main: #f6f8fc;
+      --text-dim: rgba(214, 226, 245, 0.72);
+      --sans-font: -apple-system, BlinkMacSystemFont, "SF Pro Display", "Segoe UI", Roboto, "Noto Sans Thai", "Sarabun", "Sukhumvit Set", "Thonburi", sans-serif;
+      --num-font: ui-rounded, -apple-system, BlinkMacSystemFont, "SF Pro Display", "Segoe UI", Roboto, sans-serif;
+    }
+
+    *, *::before, *::after {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    html, body {
+      width: 100%;
+      height: 100%;
+      background: var(--bg-void);
+      color: var(--text-main);
+      font-family: var(--sans-font);
+      overflow: hidden;
+      -webkit-font-smoothing: antialiased;
+      -moz-osx-font-smoothing: grayscale;
+      touch-action: manipulation;
+    }
+
+    .stage {
+      position: relative;
+      width: 100%;
+      height: 100%;
+      height: 100vh;
+      height: 100dvh;
+      overflow: hidden;
+      background: linear-gradient(180deg, #02050d 0%, #061123 56%, #0e2238 100%);
+      cursor: crosshair;
+      user-select: none;
+      -webkit-user-select: none;
+    }
+
+    #sceneCanvas {
+      display: block;
+      width: 100%;
+      height: 100%;
+    }
+
+    /* Subtle edge vignette for cinematic night feel */
+    .vignette {
+      position: absolute;
+      inset: 0;
+      pointer-events: none;
+      z-index: 2;
+      background: radial-gradient(ellipse at 50% 42%, rgba(0, 0, 0, 0) 48%, rgba(2, 5, 13, 0.42) 100%);
+    }
+
+    /* Top-right minimal translucent test controls */
+    .hud-controls {
+      position: absolute;
+      top: 16px;
+      right: 18px;
+      z-index: 20;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .hud-controls.hidden {
+      display: none !important;
+    }
+
+    .hud-btn {
+      appearance: none;
+      border: 1px solid rgba(255, 224, 150, 0.30);
+      background: rgba(6, 14, 28, 0.48);
+      color: rgba(255, 236, 186, 0.92);
+      font-family: var(--sans-font);
+      font-size: 12px;
+      font-weight: 500;
+      letter-spacing: 0.04em;
+      padding: 6px 13px;
+      border-radius: 999px;
+      backdrop-filter: blur(10px);
+      -webkit-backdrop-filter: blur(10px);
+      cursor: pointer;
+      transition: background 0.2s ease, border-color 0.2s ease, box-shadow 0.2s ease, transform 0.15s ease;
+    }
+
+    .hud-btn:hover {
+      background: rgba(255, 200, 96, 0.18);
+      border-color: rgba(255, 224, 150, 0.65);
+      box-shadow: 0 0 18px rgba(255, 196, 84, 0.22);
+      transform: translateY(-1px);
+    }
+
+    .hud-btn:active {
+      transform: translateY(0);
+    }
+
+    .hud-btn.live-btn {
+      border-color: rgba(72, 245, 181, 0.38);
+      color: rgba(162, 255, 222, 0.94);
+    }
+
+    .hud-btn.live-btn:hover {
+      background: rgba(72, 245, 181, 0.14);
+      border-color: rgba(72, 245, 181, 0.72);
+      box-shadow: 0 0 14px rgba(72, 245, 181, 0.24);
+    }
+
+    .hud-btn.hidden {
+      display: none;
+    }
+
+    /* Non-blocking centered luminous countdown typography */
+    .countdown-overlay {
+      position: absolute;
+      inset: 0;
+      z-index: 6;
+      pointer-events: none;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: flex-start;
+      padding-top: clamp(46px, 12vh, 140px);
+      padding-left: 16px;
+      padding-right: 16px;
+      text-align: center;
+      transition: padding-top 0.6s ease;
+    }
+
+    .countdown-overlay.mode-final10 {
+      padding-top: clamp(58px, 14vh, 155px);
+    }
+
+    .countdown-overlay.mode-celebrate {
+      padding-top: clamp(38px, 8.5vh, 96px);
+    }
+
+    .location-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      padding: 5px 14px;
+      border-radius: 999px;
+      background: rgba(6, 15, 30, 0.36);
+      border: 1px solid rgba(255, 226, 158, 0.22);
+      backdrop-filter: blur(8px);
+      -webkit-backdrop-filter: blur(8px);
+      font-size: clamp(10px, 1.3vw, 12px);
+      font-weight: 500;
+      letter-spacing: 0.22em;
+      text-transform: uppercase;
+      color: rgba(255, 232, 178, 0.90);
+      margin-bottom: clamp(10px, 1.8vh, 18px);
+      box-shadow: 0 4px 20px rgba(0, 0, 0, 0.28);
+    }
+
+    .pill-dot {
+      width: 6px;
+      height: 6px;
+      border-radius: 50%;
+      background: var(--mint-squid);
+      box-shadow: 0 0 10px rgba(72, 245, 181, 0.95);
+      animation: dotPulse 2.4s ease-in-out infinite;
+    }
+
+    @keyframes dotPulse {
+      0%, 100% { opacity: 1; transform: scale(1); }
+      50% { opacity: 0.4; transform: scale(0.8); }
+    }
+
+    .title-main {
+      font-size: clamp(12px, 1.6vw, 16px);
+      font-weight: 500;
+      letter-spacing: 0.34em;
+      text-transform: uppercase;
+      color: rgba(235, 241, 252, 0.80);
+      margin-bottom: clamp(8px, 1.5vh, 16px);
+      text-shadow: 0 2px 18px rgba(0, 0, 0, 0.65);
+    }
+
+    /* Normal timer row */
+    .timer-row {
+      display: flex;
+      align-items: flex-start;
+      justify-content: center;
+      gap: clamp(6px, 1.4vw, 18px);
+    }
+
+    .time-block {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      min-width: clamp(56px, 9.2vw, 128px);
+    }
+
+    .time-val {
+      font-family: var(--num-font);
+      font-variant-numeric: tabular-nums;
+      font-size: clamp(38px, 7.2vw, 96px);
+      font-weight: 200;
+      line-height: 1.02;
+      letter-spacing: 0.02em;
+      color: #fff8e6;
+      text-shadow:
+        0 0 26px rgba(255, 198, 92, 0.42),
+        0 0 60px rgba(255, 174, 58, 0.18),
+        0 4px 20px rgba(0, 0, 0, 0.55);
+    }
+
+    .time-sep {
+      font-family: var(--num-font);
+      font-size: clamp(28px, 5.2vw, 68px);
+      font-weight: 200;
+      line-height: 1.12;
+      color: rgba(255, 214, 126, 0.56);
+      text-shadow: 0 0 18px rgba(255, 190, 72, 0.35);
+      animation: sepPulse 1s ease-in-out infinite;
+    }
+
+    @keyframes sepPulse {
+      0%, 100% { opacity: 0.85; }
+      50% { opacity: 0.28; }
+    }
+
+    .time-lbl {
+      margin-top: clamp(5px, 0.8vh, 9px);
+      font-size: clamp(9.5px, 1.1vw, 12px);
+      font-weight: 400;
+      letter-spacing: 0.14em;
+      color: rgba(210, 224, 245, 0.68);
+      text-shadow: 0 2px 12px rgba(0, 0, 0, 0.8);
+      white-space: nowrap;
+    }
+
+    .footer-meta {
+      margin-top: clamp(14px, 2.2vh, 24px);
+      font-size: clamp(10.5px, 1.25vw, 13px);
+      letter-spacing: 0.08em;
+      color: rgba(218, 230, 246, 0.62);
+      text-shadow: 0 2px 14px rgba(0, 0, 0, 0.85);
+    }
+
+    /* Final 10 seconds huge numeral */
+    .final-wrap {
+      display: none;
+      flex-direction: column;
+      align-items: center;
+    }
+
+    .final-label {
+      font-size: clamp(11px, 1.4vw, 14px);
+      letter-spacing: 0.32em;
+      text-transform: uppercase;
+      color: rgba(255, 222, 145, 0.86);
+      margin-bottom: clamp(4px, 1vh, 10px);
+      text-shadow: 0 0 18px rgba(255, 190, 72, 0.45);
+    }
+
+    .final-num {
+      font-family: var(--num-font);
+      font-variant-numeric: tabular-nums;
+      font-size: clamp(108px, 22vw, 235px);
+      font-weight: 200;
+      line-height: 0.96;
+      letter-spacing: -0.02em;
+      color: #fff9ec;
+      text-shadow:
+        0 0 34px rgba(255, 206, 98, 0.72),
+        0 0 85px rgba(255, 166, 48, 0.42),
+        0 6px 28px rgba(0, 0, 0, 0.55);
+      transform: scale(1);
+      transition: transform 0.28s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.25s ease;
+    }
+
+    .final-num.pop {
+      animation: finalPop 0.55s cubic-bezier(0.16, 1, 0.3, 1);
+    }
+
+    @keyframes finalPop {
+      0% { transform: scale(1.26); filter: brightness(1.45); }
+      100% { transform: scale(1); filter: brightness(1); }
+    }
+
+    .final-sub {
+      margin-top: clamp(8px, 1.2vh, 14px);
+      font-size: clamp(11px, 1.3vw, 14px);
+      letter-spacing: 0.22em;
+      color: rgba(255, 230, 172, 0.75);
+      text-shadow: 0 2px 14px rgba(0, 0, 0, 0.8);
+    }
+
+    /* Celebration Header */
+    .celebrate-wrap {
+      display: none;
+      flex-direction: column;
+      align-items: center;
+      animation: fadeRise 1.1s cubic-bezier(0.16, 1, 0.3, 1);
+    }
+
+    @keyframes fadeRise {
+      0% { opacity: 0; transform: translateY(18px) scale(0.96); }
+      100% { opacity: 1; transform: translateY(0) scale(1); }
+    }
+
+    .cel-eyebrow {
+      font-size: clamp(11px, 1.6vw, 17px);
+      font-weight: 500;
+      letter-spacing: 0.42em;
+      text-transform: uppercase;
+      color: rgba(255, 232, 168, 0.94);
+      text-shadow: 0 0 22px rgba(255, 198, 86, 0.65), 0 2px 16px rgba(0, 0, 0, 0.65);
+    }
+
+    .cel-year {
+      font-family: var(--num-font);
+      font-size: clamp(56px, 11vw, 132px);
+      font-weight: 200;
+      line-height: 0.98;
+      letter-spacing: 0.08em;
+      background: linear-gradient(180deg, #ffffff 0%, #fff0c2 46%, #ffbd52 100%);
+      -webkit-background-clip: text;
+      background-clip: text;
+      color: transparent;
+      filter: drop-shadow(0 0 28px rgba(255, 192, 72, 0.58)) drop-shadow(0 4px 18px rgba(0, 0, 0, 0.55));
+      margin: 4px 0 8px;
+    }
+
+    .cel-thai {
+      font-size: clamp(13px, 1.8vw, 20px);
+      font-weight: 400;
+      letter-spacing: 0.12em;
+      color: rgba(255, 240, 206, 0.92);
+      text-shadow: 0 0 18px rgba(255, 186, 72, 0.48), 0 2px 14px rgba(0, 0, 0, 0.78);
+    }
+
+    /* Switch visible blocks by state */
+    .normal-wrap {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+    }
+
+    .countdown-overlay.mode-final10 .normal-wrap,
+    .countdown-overlay.mode-celebrate .normal-wrap {
+      display: none;
+    }
+
+    .countdown-overlay.mode-final10 .final-wrap {
+      display: flex;
+    }
+
+    .countdown-overlay.mode-celebrate .celebrate-wrap {
+      display: flex;
+    }
+
+    .countdown-overlay.mode-celebrate .location-pill {
+      display: none;
+    }
+
+    /* Subtle non-blocking tap hint */
+    .tap-hint {
+      position: absolute;
+      bottom: 16px;
+      left: 50%;
+      transform: translateX(-50%);
+      z-index: 10;
+      pointer-events: none;
+      font-size: clamp(11px, 1.25vw, 12.5px);
+      letter-spacing: 0.08em;
+      color: rgba(255, 236, 196, 0.68);
+      text-shadow: 0 1px 12px rgba(0, 0, 0, 0.95);
+      white-space: nowrap;
+      opacity: 0;
+      transition: opacity 0.8s ease;
+    }
+
+    .tap-hint.visible {
+      opacity: 1;
+    }
+
+    /* Subtle landmark badge bottom-left */
+    .scene-caption {
+      position: absolute;
+      bottom: 16px;
+      left: 18px;
+      z-index: 8;
+      pointer-events: none;
+      font-size: 11px;
+      letter-spacing: 0.06em;
+      color: rgba(206, 222, 244, 0.48);
+      text-shadow: 0 1px 10px rgba(0, 0, 0, 0.9);
+    }
+
+    @media (max-width: 640px) {
+      .hud-controls {
+        top: 12px;
+        right: 12px;
+        gap: 6px;
+      }
+
+      .hud-btn {
+        font-size: 11px;
+        padding: 5px 11px;
+      }
+
+      .time-block {
+        min-width: 58px;
+      }
+
+      .scene-caption {
+        display: none;
+      }
+
+      .tap-hint {
+        bottom: 14px;
+        font-size: 11px;
+      }
+
+      .footer-meta {
+        font-size: 10px;
+        max-width: 92vw;
+        line-height: 1.5;
+      }
+    }
+  </style>
+</head>
+<body>
+  <main class="stage" id="stage" aria-label="ค่ำคืนจังหวัดระยอง นับถอยหลังปีใหม่ 2027">
+    <canvas id="sceneCanvas"></canvas>
+    <div class="vignette"></div>
+
+    <div class="hud-controls" id="hudControls">
+      <button type="button" class="hud-btn live-btn hidden" id="liveBtn" title="กลับสู่เวลาจริง GMT+7">Live</button>
+      <button type="button" class="hud-btn" id="testBtn" title="จำลอง 10 วินาทีสุดท้ายและชมพลุ">Test 10s</button>
+    </div>
+
+    <div class="countdown-overlay" id="overlay">
+      <div class="location-pill">
+        <span class="pill-dot"></span>
+        <span>Rayong • Thailand</span>
+      </div>
+
+      <div class="normal-wrap">
+        <div class="title-main">Countdown to 2027</div>
+        <div class="timer-row" role="timer" aria-live="off">
+          <div class="time-block">
+            <span class="time-val" id="valDays">00</span>
+            <span class="time-lbl">วัน • DAYS</span>
+          </div>
+          <span class="time-sep">:</span>
+          <div class="time-block">
+            <span class="time-val" id="valHours">00</span>
+            <span class="time-lbl">ชั่วโมง • HRS</span>
+          </div>
+          <span class="time-sep">:</span>
+          <div class="time-block">
+            <span class="time-val" id="valMins">00</span>
+            <span class="time-lbl">นาที • MIN</span>
+          </div>
+          <span class="time-sep">:</span>
+          <div class="time-block">
+            <span class="time-val" id="valSecs">00</span>
+            <span class="time-lbl">วินาที • SEC</span>
+          </div>
+        </div>
+        <div class="footer-meta">พ.ศ. 2570 • GMT+7 • พระเจดีย์กลางน้ำ — หาดแหลมเจริญ</div>
+      </div>
+
+      <div class="final-wrap">
+        <div class="final-label">Rayong • Final Countdown</div>
+        <div class="final-num" id="finalNum">10</div>
+        <div class="final-sub" id="finalSub">00 : 00 : 10</div>
+      </div>
+
+      <div class="celebrate-wrap">
+        <div class="cel-eyebrow">Happy New Year</div>
+        <div class="cel-year">2027</div>
+        <div class="cel-thai">สวัสดีปีใหม่ ๒๕๗๐ • ค่ำคืนจังหวัดระยอง</div>
+      </div>
+    </div>
+
+    <div class="scene-caption">พระเจดีย์กลางน้ำ • ปากน้ำระยอง • หาดแหลมเจริญ</div>
+    <div class="tap-hint" id="tapHint">✦ คลิกหรือแตะบนท้องฟ้าเพื่อจุดพลุ</div>
+  </main>
+
+  <script>
+    // =========================================================================
+    // CONFIGURATION (แก้ค่านี้เป็น false เมื่อนำขึ้นเว็บจริงเพื่อซ่อนปุ่ม Test 10s)
+    // =========================================================================
+    const SHOW_TEST_BUTTON = true;
+
+    // เป้าหมาย: 1 มกราคม 2027 (พ.ศ. 2570) เวลา 00:00:00 น. ตามเวลาประเทศไทย (GMT+7)
+    const TARGET_ISO = "2027-01-01T00:00:00+07:00";
+    const TARGET_EPOCH = Date.parse(TARGET_ISO);
+
+    // ตรวจสอบ URL parameter เช่น ?mode=live เพื่อซ่อนปุ่มทดสอบอัตโนมัติ
+    const urlParams = new URLSearchParams(window.location.search);
+    const isLiveParam = (urlParams.get("mode") || "").toLowerCase() === "live";
+    const allowTestControls = SHOW_TEST_BUTTON && !isLiveParam;
+
+    // =========================================================================
+    // DOM REFERENCES
+    // =========================================================================
+    const stage = document.getElementById("stage");
+    const canvas = document.getElementById("sceneCanvas");
+    const ctx = canvas.getContext("2d");
+    const hudControls = document.getElementById("hudControls");
+    const testBtn = document.getElementById("testBtn");
+    const liveBtn = document.getElementById("liveBtn");
+    const overlay = document.getElementById("overlay");
+    const tapHint = document.getElementById("tapHint");
+
+    const valDays = document.getElementById("valDays");
+    const valHours = document.getElementById("valHours");
+    const valMins = document.getElementById("valMins");
+    const valSecs = document.getElementById("valSecs");
+    const finalNum = document.getElementById("finalNum");
+    const finalSub = document.getElementById("finalSub");
+
+    if (!allowTestControls) {
+      hudControls.classList.add("hidden");
+    }
+
+    // =========================================================================
+    // STATE
+    // =========================================================================
+    let width = 1280;
+    let height = 720;
+    let dpr = 1;
+    let horizonY = 480;
+    let timeSec = 0;
+    let lastFrameMs = performance.now();
+
+    let mode = "countdown"; // "countdown" | "final10" | "celebrate"
+    let testModeActive = false;
+    let testEndEpoch = 0;
+    let lastFinalSecond = -1;
+    let lastNormalSec = -1;
+    let celebratedOnce = false;
+
+    let skyFlash = 0;
+    let skyFlashColor = "255, 210, 120";
+    let skyFlashX = 0.5;
+    let skyFlashY = 0.3;
+    let nextAutoFireworkAt = 0;
+    let nextShootingStarAt = 4.5;
+    let salvoTimers = [];
+
+    // Scene collections
+    let stars = [];
+    let milkyWayDust = [];
+    let clouds = [];
+    let shootingStars = [];
+    let lanterns = [];
+    let distantLights = [];
+    let mangroveClusters = [];
+    let squidBoats = [];
+    let palmTrees = [];
+    let casuarinaTrees = [];
+    let beachLights = [];
+    let waterRipples = [];
+
+    // Fireworks
+    let rockets = [];
+    let particles = [];
+    let seaEmitters = [];
+
+    const FIREWORK_PALETTES = [
+      // Classic Rayong gold / kamuro
+      { core: "#fffdf0", bright: "#ffe48f", mid: "#ffae3d", deep: "#b85d14", rgb: "255, 198, 92" },
+      // Warm champagne silver
+      { core: "#ffffff", bright: "#fff2cc", mid: "#e8bf7a", deep: "#8f6532", rgb: "255, 224, 152" },
+      // Rose gold coral
+      { core: "#fff5f7", bright: "#ffb8c6", mid: "#ff6b8a", deep: "#992848", rgb: "255, 130, 158" },
+      // Andaman / Gulf emerald mint
+      { core: "#f0fff9", bright: "#8fffe0", mid: "#2ee6a6", deep: "#0d7558", rgb: "82, 245, 188" },
+      // Sunset amber orange
+      { core: "#fff7e8", bright: "#ffc97d", mid: "#ff7f3b", deep: "#9e3315", rgb: "255, 152, 82" },
+      // Sapphire sky silver
+      { core: "#ffffff", bright: "#c4ecff", mid: "#5fb8ff", deep: "#215a9e", rgb: "120, 198, 255" }
+    ];
+
+    // =========================================================================
+    // UTILITIES
+    // =========================================================================
+    function rand(min, max) { return min + Math.random() * (max - min); }
+    function pick(arr) { return arr[(Math.random() * arr.length) | 0]; }
+    function clamp(v, min, max) { return v < min ? min : v > max ? max : v; }
+    function pad2(n) { return String(Math.max(0, Math.floor(n))).padStart(2, "0"); }
+    function getEffectiveTargetEpoch() { return testModeActive ? testEndEpoch : TARGET_EPOCH; }
+
+    function makeSeededRandom(seed) {
+      let s = seed % 2147483647;
+      if (s <= 0) s += 2147483646;
+      return () => {
+        s = (s * 16807) % 2147483647;
+        return (s - 1) / 2147483646;
+      };
+    }
+
+    // =========================================================================
+    // SCENE GENERATION (Rayong Coastal Landmarks & Atmosphere)
+    // =========================================================================
+    function buildScene() {
+      const rng = makeSeededRandom(20270101);
+      const isMobile = width < 640;
+
+      // 1. Multi-magnitude starfield with realistic color temperatures
+      const starCount = clamp(Math.floor((width * horizonY) / 3100), 140, 290);
+      stars = [];
+      for (let i = 0; i < starCount; i++) {
+        const mag = Math.pow(rng(), 2.2);
+        const tintRoll = rng();
+        const color = tintRoll < 0.22 ? "196, 222, 255"
+                    : tintRoll < 0.38 ? "255, 228, 186"
+                    : "242, 246, 255";
+        const yNorm = Math.pow(rng(), 1.18); // slightly denser higher up
+        stars.push({
+          x: rng() * width,
+          y: yNorm * horizonY * 0.92,
+          r: 0.55 + mag * 1.65,
+          alpha: 0.28 + mag * 0.68,
+          color,
+          speed: 0.7 + rng() * 2.4,
+          phase: rng() * Math.PI * 2,
+          cross: mag > 0.78
+        });
+      }
+
+      // 2. Subtle diagonal Milky Way dust haze
+      milkyWayDust = [];
+      for (let i = 0; i < 42; i++) {
+        const t = i / 41;
+        const cx = width * (0.12 + t * 0.76) + (rng() - 0.5) * width * 0.14;
+        const cy = horizonY * (0.78 - t * 0.72) + (rng() - 0.5) * horizonY * 0.22;
+        milkyWayDust.push({
+          x: cx,
+          y: cy,
+          r: rand(26, 88) * clamp(width / 1280, 0.55, 1.25),
+          alpha: 0.014 + rng() * 0.022
+        });
+      }
+
+      // 3. Drifting layered coastal clouds
+      clouds = [];
+      const cloudCount = isMobile ? 6 : 10;
+      for (let i = 0; i < cloudCount; i++) {
+        const puffs = [];
+        const puffN = 4 + Math.floor(rng() * 4);
+        for (let p = 0; p < puffN; p++) {
+          const pt = p / (puffN - 1);
+          puffs.push({
+            ox: (pt - 0.5) * (95 + rng() * 140),
+            oy: (rng() - 0.5) * 16 - Math.sin(pt * Math.PI) * 12,
+            rx: 42 + rng() * 58,
+            ry: 13 + rng() * 16
+          });
+        }
+        clouds.push({
+          x: rng() * (width + 260) - 130,
+          y: horizonY * (0.16 + rng() * 0.54),
+          scale: 0.72 + rng() * 0.95,
+          speed: 3.5 + rng() * 7.5,
+          alpha: 0.06 + rng() * 0.09,
+          puffs
+        });
+      }
+
+      // 4. Distant floating sky lanterns (โคมลอย)
+      lanterns = [];
+      const lanternCount = isMobile ? 4 : 7;
+      for (let i = 0; i < lanternCount; i++) {
+        lanterns.push({
+          x: rng() * width,
+          y: rand(horizonY * 0.14, horizonY * 0.85),
+          r: 1.5 + rng() * 1.9,
+          vy: 4.5 + rng() * 7.5,
+          driftAmp: 10 + rng() * 18,
+          phase: rng() * Math.PI * 2,
+          flicker: 1.5 + rng() * 2.8
+        });
+      }
+
+      // 5. Distant Rayong shoreline city lights along far horizon
+      distantLights = [];
+      const lightN = clamp(Math.floor(width / 16), 36, 98);
+      for (let i = 0; i < lightN; i++) {
+        const nx = 0.04 + (i / lightN) * 0.92 + (rng() - 0.5) * 0.015;
+        // Skip very dense overlapping near far-edge
+        if (rng() < 0.18) continue;
+        const warm = rng() < 0.72;
+        const greenHint = !warm && rng() < 0.28;
+        distantLights.push({
+          nx,
+          dy: -rng() * 5.5,
+          r: 0.7 + rng() * 1.25,
+          color: warm ? "255, 206, 134" : greenHint ? "92, 245, 198" : "220, 236, 255",
+          alpha: 0.28 + rng() * 0.52,
+          speed: 0.6 + rng() * 2.0,
+          phase: rng() * Math.PI * 2
+        });
+      }
+
+      // 6. Mangrove foliage clusters around Phra Chedi Klang Nam island
+      mangroveClusters = [];
+      const chediBaseX = width * (isMobile ? 0.22 : 0.175);
+      const chediScale = clamp(Math.min(width / 1280, height / 760), isMobile ? 0.58 : 0.68, 1.18);
+      const islandHalfW = 148 * chediScale;
+      for (let i = 0; i < 24; i++) {
+        const u = (i / 23) * 2 - 1; // -1..1
+        const edgeFade = Math.max(0.25, 1 - Math.pow(Math.abs(u), 2.1));
+        mangroveClusters.push({
+          x: chediBaseX + u * islandHalfW * (0.94 + (rng() - 0.5) * 0.1),
+          y: horizonY + 5 * chediScale + (Math.abs(u) * 4 * chediScale),
+          rx: (16 + rng() * 18) * chediScale,
+          ry: (10 + rng() * 19 * edgeFade) * chediScale,
+          shade: rng()
+        });
+      }
+
+      // 7. Rayong green squid fishing boats (เรือไดหมึก) at perspective depths
+      const boatDefs = isMobile
+        ? [
+            { nx: 0.34, depth: 0.14, scale: 0.50 },
+            { nx: 0.50, depth: 0.29, scale: 0.72 },
+            { nx: 0.67, depth: 0.19, scale: 0.58 },
+            { nx: 0.42, depth: 0.46, scale: 0.94 },
+            { nx: 0.76, depth: 0.36, scale: 0.78 }
+          ]
+        : [
+            { nx: 0.30, depth: 0.16, scale: 0.56 },
+            { nx: 0.40, depth: 0.34, scale: 0.84 },
+            { nx: 0.49, depth: 0.11, scale: 0.44 },
+            { nx: 0.57, depth: 0.26, scale: 0.72 },
+            { nx: 0.64, depth: 0.45, scale: 1.02 },
+            { nx: 0.72, depth: 0.18, scale: 0.54 },
+            { nx: 0.80, depth: 0.29, scale: 0.74 }
+          ];
+      squidBoats = boatDefs.map((b, idx) => ({
+        ...b,
+        phase: idx * 1.15 + rng() * 0.8,
+        speed: 1.1 + rng() * 0.65,
+        flickerPhase: rng() * Math.PI * 2
+      }));
+
+      // 8. Right foreground coconut palms (ต้นมะพร้าวริมหาดแหลมเจริญ)
+      const pScale = clamp(Math.min(width / 1280, height / 760), isMobile ? 0.58 : 0.68, 1.22);
+      const palmDefs = isMobile
+        ? [
+            { nx: 0.83, h: 122, lean: -42, baseW: 8.0, fronds: 9, frondLen: 56 },
+            { nx: 0.91, h: 162, lean: -54, baseW: 9.8, fronds: 10, frondLen: 68 },
+            { nx: 0.97, h: 112, lean: -28, baseW: 7.4, fronds: 8, frondLen: 52 }
+          ]
+        : [
+            { nx: 0.805, h: 138, lean: -46, baseW: 8.2, fronds: 9, frondLen: 62 },
+            { nx: 0.858, h: 196, lean: -68, baseW: 11.2, fronds: 11, frondLen: 84 },
+            { nx: 0.908, h: 164, lean: -38, baseW: 9.6, fronds: 10, frondLen: 72 },
+            { nx: 0.952, h: 188, lean: -52, baseW: 10.6, fronds: 11, frondLen: 78 },
+            { nx: 0.985, h: 126, lean: -32, baseW: 7.8, fronds: 8, frondLen: 56 }
+          ];
+      palmTrees = palmDefs.map((p, idx) => ({
+        nx: p.nx,
+        h: p.h * pScale,
+        lean: p.lean * pScale,
+        baseW: p.baseW * pScale,
+        fronds: p.fronds,
+        frondLen: p.frondLen * pScale,
+        phase: idx * 1.3 + rng() * 0.6,
+        swaySpeed: 0.72 + rng() * 0.36
+      }));
+
+      // Distant soft coastal casuarina/pine silhouettes on right headland
+      casuarinaTrees = [];
+      for (let i = 0; i < 8; i++) {
+        casuarinaTrees.push({
+          nx: 0.745 + i * 0.032 + (rng() - 0.5) * 0.01,
+          h: (20 + rng() * 24) * pScale,
+          w: (12 + rng() * 12) * pScale
+        });
+      }
+
+      // Warm subtle beachside lights / string lamps along the right shore
+      beachLights = [];
+      for (let i = 0; i < 6; i++) {
+        beachLights.push({
+          nx: 0.81 + i * 0.032 + (rng() - 0.5) * 0.008,
+          dy: 4 + rng() * 10,
+          phase: rng() * Math.PI * 2
+        });
+      }
+
+      // 9. Pre-generated wave ripple facets across the sea surface
+      waterRipples = [];
+      const rippleCount = clamp(Math.floor(width * 0.24), 120, 320);
+      for (let i = 0; i < rippleCount; i++) {
+        const depth = Math.pow(rng(), 0.75); // perspective density toward horizon
+        waterRipples.push({
+          u: rng(),
+          depth,
+          len: (10 + depth * 46) * (0.65 + rng() * 0.85),
+          speed: (0.012 + depth * 0.022) * (rng() < 0.5 ? 1 : -1),
+          phase: rng() * Math.PI * 2,
+          alpha: 0.04 + (1 - depth * 0.35) * 0.09
+        });
+      }
+    }
+
+    function resize() {
+      const rect = stage.getBoundingClientRect();
+      width = Math.max(320, Math.floor(rect.width));
+      height = Math.max(260, Math.floor(rect.height));
+      dpr = Math.min(window.devicePixelRatio || 1, 2);
+
+      canvas.width = Math.floor(width * dpr);
+      canvas.height = Math.floor(height * dpr);
+      canvas.style.width = width + "px";
+      canvas.style.height = height + "px";
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+
+      horizonY = Math.round(height * (width < 640 ? 0.66 : 0.68));
+      buildScene();
+    }
+
+    window.addEventListener("resize", resize);
+
+    // =========================================================================
+    // REALISTIC FIREWORKS PHYSICS ENGINE
+    // =========================================================================
+    function launchFirework(options = {}) {
+      const tx = options.x !== undefined
+        ? clamp(options.x, width * 0.07, width * 0.93)
+        : rand(width * 0.14, width * 0.86);
+      const ty = options.y !== undefined
+        ? clamp(options.y, height * 0.10, horizonY * 0.66)
+        : rand(height * 0.12, horizonY * 0.48);
+      const sx = options.startX !== undefined ? options.startX : tx + rand(-width * 0.055, width * 0.055);
+      const sy = horizonY + 4;
+
+      const roll = Math.random();
+      const type = options.type || (
+        roll < 0.34 ? "chrysanthemum" :
+        roll < 0.58 ? "willow" :
+        roll < 0.76 ? "double" :
+        roll < 0.89 ? "ring" : "peony"
+      );
+
+      const palette = options.palette || (
+        type === "willow"
+          ? FIREWORK_PALETTES[Math.random() < 0.75 ? 0 : 1]
+          : pick(FIREWORK_PALETTES)
+      );
+
+      const travelTime = clamp(rand(0.68, 1.12), 0.62, 1.18);
+      const g = 185;
+      const vx = (tx - sx) / travelTime;
+      const vy = (ty - sy - 0.5 * g * travelTime * travelTime) / travelTime;
+
+      rockets.push({
+        x: sx,
+        y: sy,
+        vx,
+        vy,
+        g,
+        age: 0,
+        maxAge: travelTime,
+        type,
+        palette,
+        trail: []
+      });
+    }
+
+    function explodeRocket(r) {
+      const baseSpeed = clamp(Math.min(width, height) * 0.27, 92, 230);
+
+      // Soft sky & cloud lighting flash on detonation
+      skyFlash = Math.min(1, Math.max(skyFlash, r.type === "peony" ? 0.38 : 0.72));
+      skyFlashColor = r.palette.rgb;
+      skyFlashX = r.x / width;
+      skyFlashY = r.y / height;
+
+      if (r.type === "willow") {
+        // Golden Kamuro / weeping willow trails
+        const count = 64;
+        for (let i = 0; i < count; i++) {
+          const angle = (Math.PI * 2 * i) / count + rand(-0.06, 0.06);
+          const speed = baseSpeed * rand(0.32, 0.92);
+          particles.push({
+            x: r.x,
+            y: r.y,
+            vx: Math.cos(angle) * speed,
+            vy: Math.sin(angle) * speed - 18,
+            drag: 1.48,
+            gravity: 108,
+            age: 0,
+            life: rand(2.1, 3.0),
+            size: rand(1.4, 2.3),
+            palette: r.palette,
+            kind: "willow",
+            history: [],
+            twinklePhase: Math.random() * Math.PI * 2
+          });
+        }
+        // Subtle glittering core
+        for (let i = 0; i < 18; i++) {
+          const a = rand(0, Math.PI * 2);
+          const sp = baseSpeed * rand(0.06, 0.24);
+          particles.push({
+            x: r.x,
+            y: r.y,
+            vx: Math.cos(a) * sp,
+            vy: Math.sin(a) * sp,
+            drag: 2.2,
+            gravity: 40,
+            age: 0,
+            life: rand(0.55, 0.95),
+            size: rand(1.2, 1.9),
+            palette: r.palette,
+            kind: "spark",
+            history: [],
+            twinklePhase: Math.random() * Math.PI * 2
+          });
+        }
+      } else if (r.type === "ring") {
+        const count = 48;
+        const tilt = rand(0.55, 0.92);
+        for (let i = 0; i < count; i++) {
+          const angle = (Math.PI * 2 * i) / count;
+          const speed = baseSpeed * 0.86;
+          particles.push({
+            x: r.x,
+            y: r.y,
+            vx: Math.cos(angle) * speed,
+            vy: Math.sin(angle) * speed * tilt,
+            drag: 1.55,
+            gravity: 54,
+            age: 0,
+            life: rand(1.2, 1.65),
+            size: rand(1.6, 2.4),
+            palette: r.palette,
+            kind: "chrysanthemum",
+            history: [],
+            twinklePhase: Math.random() * Math.PI * 2
+          });
+        }
+      } else if (r.type === "peony") {
+        const count = 42;
+        for (let i = 0; i < count; i++) {
+          const angle = (Math.PI * 2 * i) / count + rand(-0.1, 0.1);
+          const speed = baseSpeed * rand(0.28, 0.68);
+          particles.push({
+            x: r.x,
+            y: r.y,
+            vx: Math.cos(angle) * speed,
+            vy: Math.sin(angle) * speed,
+            drag: 1.72,
+            gravity: 66,
+            age: 0,
+            life: rand(0.85, 1.35),
+            size: rand(1.4, 2.2),
+            palette: r.palette,
+            kind: "peony",
+            history: [],
+            twinklePhase: Math.random() * Math.PI * 2
+          });
+        }
+      } else {
+        // Chrysanthemum & Double-Shell
+        const outerCount = r.type === "double" ? 72 : 60;
+        for (let i = 0; i < outerCount; i++) {
+          const angle = (Math.PI * 2 * i) / outerCount + rand(-0.045, 0.045);
+          const speed = baseSpeed * rand(0.74, 1.08);
+          particles.push({
+            x: r.x,
+            y: r.y,
+            vx: Math.cos(angle) * speed,
+            vy: Math.sin(angle) * speed,
+            drag: 1.42,
+            gravity: 76,
+            age: 0,
+            life: rand(1.25, 1.85),
+            size: rand(1.5, 2.4),
+            palette: r.palette,
+            kind: "chrysanthemum",
+            history: [],
+            twinklePhase: Math.random() * Math.PI * 2
+          });
+        }
+        if (r.type === "double") {
+          const innerPal = pick(FIREWORK_PALETTES);
+          const innerCount = 34;
+          for (let i = 0; i < innerCount; i++) {
+            const angle = (Math.PI * 2 * i) / innerCount + rand(-0.08, 0.08);
+            const speed = baseSpeed * rand(0.32, 0.56);
+            particles.push({
+              x: r.x,
+              y: r.y,
+              vx: Math.cos(angle) * speed,
+              vy: Math.sin(angle) * speed,
+              drag: 1.56,
+              gravity: 68,
+              age: 0,
+              life: rand(1.0, 1.45),
+              size: rand(1.3, 2.1),
+              palette: innerPal,
+              kind: "peony",
+              history: [],
+              twinklePhase: Math.random() * Math.PI * 2
+            });
+          }
+        }
+      }
+
+      // Secondary delayed crackle stars for grand realism
+      if (r.type !== "peony" && Math.random() < 0.42) {
+        const clusters = Math.random() < 0.5 ? 2 : 3;
+        for (let k = 0; k < clusters; k++) {
+          const ox = clamp(r.x + rand(-70, 70), 30, width - 30);
+          const oy = clamp(r.y + rand(-36, 48), 30, horizonY - 25);
+          const id = setTimeout(() => {
+            if (document.hidden) return;
+            const cPal = pick(FIREWORK_PALETTES);
+            for (let j = 0; j < 18; j++) {
+              const a = (Math.PI * 2 * j) / 18 + rand(-0.15, 0.15);
+              const sp = baseSpeed * rand(0.16, 0.36);
+              particles.push({
+                x: ox,
+                y: oy,
+                vx: Math.cos(a) * sp,
+                vy: Math.sin(a) * sp,
+                drag: 1.85,
+                gravity: 62,
+                age: 0,
+                life: rand(0.5, 0.85),
+                size: rand(1.0, 1.6),
+                palette: cPal,
+                kind: "spark",
+                history: [],
+                twinklePhase: Math.random() * Math.PI * 2
+              });
+            }
+          }, 280 + k * 150);
+          salvoTimers.push(id);
+        }
+      }
+
+      // Particle cap for steady 60 FPS
+      if (particles.length > 1100) {
+        particles.splice(0, particles.length - 1100);
+      }
+    }
+
+    function clearSalvoTimers() {
+      for (const id of salvoTimers) clearTimeout(id);
+      salvoTimers = [];
+    }
+
+    function triggerOpeningSalvo() {
+      clearSalvoTimers();
+      const shots = [
+        { delay: 0,    nx: 0.50, ny: 0.25, type: "double",        palIdx: 0 },
+        { delay: 200,  nx: 0.29, ny: 0.32, type: "chrysanthemum", palIdx: 1 },
+        { delay: 360,  nx: 0.71, ny: 0.31, type: "chrysanthemum", palIdx: 4 },
+        { delay: 780,  nx: 0.40, ny: 0.24, type: "willow",        palIdx: 0 },
+        { delay: 980,  nx: 0.62, ny: 0.23, type: "willow",        palIdx: 1 },
+        { delay: 1480, nx: 0.23, ny: 0.38, type: "ring",          palIdx: 3 },
+        { delay: 1680, nx: 0.77, ny: 0.37, type: "peony",         palIdx: 2 },
+        { delay: 2150, nx: 0.50, ny: 0.22, type: "willow",        palIdx: 0 }
+      ];
+      for (const s of shots) {
+        const id = setTimeout(() => {
+          if (mode !== "celebrate") return;
+          launchFirework({
+            x: width * s.nx,
+            y: height * s.ny,
+            type: s.type,
+            palette: FIREWORK_PALETTES[s.palIdx]
+          });
+        }, s.delay);
+        salvoTimers.push(id);
+      }
+      nextAutoFireworkAt = timeSec + 2.8;
+    }
+
+    function emitAnticipationSpark() {
+      particles.push({
+        x: rand(width * 0.25, width * 0.75),
+        y: horizonY + 2,
+        vx: rand(-14, 14),
+        vy: -rand(85, 145),
+        drag: 0.58,
+        gravity: 42,
+        age: 0,
+        life: rand(0.65, 1.1),
+        size: rand(1.1, 1.8),
+        palette: FIREWORK_PALETTES[0],
+        kind: "spark",
+        history: [],
+        twinklePhase: Math.random() * Math.PI * 2
+      });
+    }
+
+    function updateSimulation(dt) {
+      // Decay sky flash
+      skyFlash = Math.max(0, skyFlash - dt * 1.45);
+
+      // Update drifting clouds
+      for (const c of clouds) {
+        c.x += c.speed * dt;
+        if (c.x - 240 * c.scale > width) {
+          c.x = -220 * c.scale;
+        }
+      }
+
+      // Update distant sky lanterns
+      for (const l of lanterns) {
+        l.y -= l.vy * dt;
+        if (l.y < -18) {
+          l.y = horizonY * rand(0.76, 0.92);
+          l.x = rand(width * 0.08, width * 0.92);
+        }
+      }
+
+      // Shooting stars
+      if (timeSec >= nextShootingStarAt) {
+        const startLeft = Math.random() < 0.6;
+        shootingStars.push({
+          x: startLeft ? rand(width * 0.08, width * 0.55) : rand(width * 0.45, width * 0.92),
+          y: rand(height * 0.05, horizonY * 0.32),
+          vx: (startLeft ? 1 : -1) * rand(280, 440),
+          vy: rand(110, 190),
+          age: 0,
+          life: rand(0.55, 0.95),
+          len: rand(65, 120)
+        });
+        nextShootingStarAt = timeSec + rand(6.5, 13.5);
+      }
+      for (let i = shootingStars.length - 1; i >= 0; i--) {
+        const s = shootingStars[i];
+        s.age += dt;
+        s.x += s.vx * dt;
+        s.y += s.vy * dt;
+        if (s.age >= s.life) shootingStars.splice(i, 1);
+      }
+
+      // Update firework rockets
+      const fwReflections = new Map();
+      for (let i = rockets.length - 1; i >= 0; i--) {
+        const r = rockets[i];
+        r.age += dt;
+        r.vy += r.g * dt;
+        r.x += r.vx * dt;
+        r.y += r.vy * dt;
+
+        r.trail.push({ x: r.x, y: r.y });
+        if (r.trail.length > 14) r.trail.shift();
+
+        // Add rising rocket reflection emitter
+        const bucket = Math.round(r.x / 40);
+        fwReflections.set(bucket, {
+          sumX: r.x * 0.35,
+          intensity: 0.35,
+          rgb: r.palette.rgb,
+          spread: 32
+        });
+
+        if (r.age >= r.maxAge || r.vy >= 16) {
+          explodeRocket(r);
+          rockets.splice(i, 1);
+        }
+      }
+
+      // Update firework particles
+      for (let i = particles.length - 1; i >= 0; i--) {
+        const p = particles[i];
+        p.age += dt;
+        if (p.age >= p.life) {
+          particles.splice(i, 1);
+          continue;
+        }
+        const dragFactor = Math.exp(-p.drag * dt);
+        p.vx *= dragFactor;
+        p.vy = p.vy * dragFactor + p.gravity * dt;
+        p.x += p.vx * dt;
+        p.y += p.vy * dt;
+
+        const maxTrail = p.kind === "willow" ? 13 : p.kind === "chrysanthemum" ? 8 : p.kind === "peony" ? 5 : 2;
+        p.history.push({ x: p.x, y: p.y });
+        if (p.history.length > maxTrail) p.history.shift();
+
+        const lifeLeft = 1 - p.age / p.life;
+        if (p.y < horizonY && p.kind !== "spark" && lifeLeft > 0.1) {
+          const bucket = Math.round(p.x / 52);
+          const w = (p.kind === "willow" ? 0.036 : 0.028) * lifeLeft;
+          const prev = fwReflections.get(bucket);
+          if (prev) {
+            prev.sumX += p.x * w;
+            prev.intensity += w;
+          } else {
+            fwReflections.set(bucket, {
+              sumX: p.x * w,
+              intensity: w,
+              rgb: p.palette.rgb,
+              spread: clamp(width * 0.075, 42, 110)
+            });
+          }
+        }
+      }
+
+      seaEmitters = Array.from(fwReflections.values()).map((e) => ({
+        x: e.sumX / e.intensity,
+        intensity: Math.min(e.intensity, 1.0),
+        rgb: e.rgb,
+        spread: e.spread
+      }));
+
+      // Auto-launch continuous show in celebration mode
+      if (mode === "celebrate" && timeSec >= nextAutoFireworkAt) {
+        const batch = Math.random() < 0.30 ? 2 : 1;
+        for (let i = 0; i < batch; i++) launchFirework();
+        nextAutoFireworkAt = timeSec + rand(1.05, 2.25);
+      }
+    }
+
+    // =========================================================================
+    // LAYERED REALISTIC RENDERERS
+    // =========================================================================
+    function getMoonPos() {
+      const isMobile = width < 640;
+      return {
+        x: width * (isMobile ? 0.80 : 0.77),
+        y: horizonY * (isMobile ? 0.22 : 0.21),
+        r: clamp(Math.min(width, height) * 0.036, 17, 30)
+      };
+    }
+
+    function drawSky() {
+      // Rich coastal midnight gradient
+      const skyGrad = ctx.createLinearGradient(0, 0, 0, horizonY);
+      skyGrad.addColorStop(0.0, "#02050d");
+      skyGrad.addColorStop(0.45, "#050f22");
+      skyGrad.addColorStop(0.78, "#0b1e36");
+      skyGrad.addColorStop(1.0, "#142c44");
+      ctx.fillStyle = skyGrad;
+      ctx.fillRect(0, 0, width, horizonY + 2);
+
+      // Subtle Milky Way diagonal dust
+      ctx.save();
+      for (const m of milkyWayDust) {
+        const g = ctx.createRadialGradient(m.x, m.y, 0, m.x, m.y, m.r);
+        g.addColorStop(0, `rgba(148, 184, 232, ${m.alpha})`);
+        g.addColorStop(1, "rgba(0, 0, 0, 0)");
+        ctx.fillStyle = g;
+        ctx.beginPath();
+        ctx.arc(m.x, m.y, m.r, 0, Math.PI * 2);
+        ctx.fill();
+      }
+      ctx.restore();
+
+      // Subtle warm Rayong horizon city glow
+      const cityGlow = ctx.createLinearGradient(0, horizonY - 85, 0, horizonY);
+      cityGlow.addColorStop(0, "rgba(255, 168, 76, 0)");
+      cityGlow.addColorStop(1, "rgba(255, 164, 82, 0.085)");
+      ctx.fillStyle = cityGlow;
+      ctx.fillRect(0, horizonY - 85, width, 85);
+
+      // Warm golden atmospheric bloom behind Phra Chedi Klang Nam
+      const isMobile = width < 640;
+      const chediX = width * (isMobile ? 0.22 : 0.175);
+      const chediMist = ctx.createRadialGradient(
+        chediX, horizonY - 38, 10,
+        chediX, horizonY - 38, Math.min(width * 0.28, 280)
+      );
+      chediMist.addColorStop(0, "rgba(255, 186, 72, 0.22)");
+      chediMist.addColorStop(0.45, "rgba(255, 148, 48, 0.075)");
+      chediMist.addColorStop(1, "rgba(0, 0, 0, 0)");
+      ctx.fillStyle = chediMist;
+      ctx.fillRect(0, 0, width, horizonY);
+
+      // Faint Gulf emerald-green horizon mist over the squid boat fleet
+      const fleetX = width * 0.54;
+      const fleetMist = ctx.createRadialGradient(
+        fleetX, horizonY + 12, 8,
+        fleetX, horizonY + 12, width * 0.28
+      );
+      fleetMist.addColorStop(0, "rgba(44, 240, 168, 0.095)");
+      fleetMist.addColorStop(0.55, "rgba(32, 198, 142, 0.032)");
+      fleetMist.addColorStop(1, "rgba(0, 0, 0, 0)");
+      ctx.fillStyle = fleetMist;
+      ctx.fillRect(0, horizonY - 120, width, 160);
+
+      // Dynamic firework / countdown sky flash illuminating atmosphere
+      if (skyFlash > 0.01) {
+        const fx = skyFlashX * width;
+        const fy = skyFlashY * height;
+        const fGrad = ctx.createRadialGradient(fx, fy, 12, fx, fy, Math.max(width, height) * 0.58);
+        fGrad.addColorStop(0, `rgba(${skyFlashColor}, ${(skyFlash * 0.28).toFixed(3)})`);
+        fGrad.addColorStop(0.5, `rgba(${skyFlashColor}, ${(skyFlash * 0.08).toFixed(3)})`);
+        fGrad.addColorStop(1, "rgba(0, 0, 0, 0)");
+        ctx.fillStyle = fGrad;
+        ctx.fillRect(0, 0, width, horizonY);
+      }
+
+      // Twinkling stars
+      for (const s of stars) {
+        const tw = 0.5 + 0.5 * Math.sin(timeSec * s.speed + s.phase);
+        const alpha = s.alpha * (0.48 + 0.52 * tw);
+        ctx.fillStyle = `rgba(${s.color}, ${alpha.toFixed(3)})`;
+        ctx.beginPath();
+        ctx.arc(s.x, s.y, s.r, 0, Math.PI * 2);
+        ctx.fill();
+
+        if (s.cross && alpha > 0.62) {
+          ctx.strokeStyle = `rgba(${s.color}, ${(alpha * 0.35).toFixed(3)})`;
+          ctx.lineWidth = 0.7;
+          const arm = s.r * 3.4;
+          ctx.beginPath();
+          ctx.moveTo(s.x - arm, s.y);
+          ctx.lineTo(s.x + arm, s.y);
+          ctx.moveTo(s.x, s.y - arm);
+          ctx.lineTo(s.x, s.y + arm);
+          ctx.stroke();
+        }
+      }
+
+      // Shooting stars
+      for (const s of shootingStars) {
+        const t = s.age / s.life;
+        const alpha = Math.sin(t * Math.PI) * 0.85;
+        const mag = Math.hypot(s.vx, s.vy);
+        const tx = s.x - (s.vx / mag) * s.len;
+        const ty = s.y - (s.vy / mag) * s.len;
+        const g = ctx.createLinearGradient(s.x, s.y, tx, ty);
+        g.addColorStop(0, `rgba(255, 250, 232, ${alpha.toFixed(3)})`);
+        g.addColorStop(1, "rgba(180, 214, 255, 0)");
+        ctx.strokeStyle = g;
+        ctx.lineWidth = 1.6;
+        ctx.beginPath();
+        ctx.moveTo(s.x, s.y);
+        ctx.lineTo(tx, ty);
+        ctx.stroke();
+      }
+
+      // Crescent Moon with natural atmospheric halo
+      const moon = getMoonPos();
+      const moonHalo = ctx.createRadialGradient(moon.x, moon.y, moon.r * 0.4, moon.x, moon.y, moon.r * 5.2);
+      moonHalo.addColorStop(0, "rgba(255, 244, 214, 0.24)");
+      moonHalo.addColorStop(0.28, "rgba(196, 222, 255, 0.08)");
+      moonHalo.addColorStop(1, "rgba(0, 0, 0, 0)");
+      ctx.fillStyle = moonHalo;
+      ctx.beginPath();
+      ctx.arc(moon.x, moon.y, moon.r * 5.2, 0, Math.PI * 2);
+      ctx.fill();
+
+      // Render crisp crescent moon using offscreen-style dark bite matched to local sky color
+      ctx.save();
+      ctx.beginPath();
+      ctx.arc(moon.x, moon.y, moon.r, 0, Math.PI * 2);
+      ctx.shadowColor = "rgba(255, 236, 190, 0.55)";
+      ctx.shadowBlur = 18;
+      const mGrad = ctx.createRadialGradient(
+        moon.x - moon.r * 0.25, moon.y - moon.r * 0.2, moon.r * 0.1,
+        moon.x, moon.y, moon.r
+      );
+      mGrad.addColorStop(0, "#fffdf4");
+      mGrad.addColorStop(0.7, "#f7e8c4");
+      mGrad.addColorStop(1, "#d8c498");
+      ctx.fillStyle = mGrad;
+      ctx.fill();
+      ctx.restore();
+
+      // Shadow side of crescent
+      ctx.save();
+      ctx.beginPath();
+      ctx.arc(moon.x + moon.r * 0.36, moon.y - moon.r * 0.16, moon.r * 0.88, 0, Math.PI * 2);
+      ctx.fillStyle = "#040b18";
+      ctx.fill();
+      ctx.restore();
+
+      // Distant floating sky lanterns (โคมลอย)
+      for (const l of lanterns) {
+        const lx = l.x + Math.sin(timeSec * 0.65 + l.phase) * l.driftAmp;
+        const flick = 0.72 + 0.28 * Math.sin(timeSec * l.flicker + l.phase);
+        const fadeH = clamp(l.y / (horizonY * 0.28), 0, 1);
+        const a = flick * fadeH * 0.82;
+        const lg = ctx.createRadialGradient(lx, l.y, 0, lx, l.y, l.r * 6.5);
+        lg.addColorStop(0, `rgba(255, 212, 122, ${(a * 0.9).toFixed(3)})`);
+        lg.addColorStop(0.35, `rgba(255, 148, 52, ${(a * 0.28).toFixed(3)})`);
+        lg.addColorStop(1, "rgba(0, 0, 0, 0)");
+        ctx.fillStyle = lg;
+        ctx.beginPath();
+        ctx.arc(lx, l.y, l.r * 6.5, 0, Math.PI * 2);
+        ctx.fill();
+
+        ctx.fillStyle = `rgba(255, 232, 168, ${a.toFixed(3)})`;
+        ctx.beginPath();
+        ctx.ellipse(lx, l.y, l.r * 0.85, l.r * 1.15, 0, 0, Math.PI * 2);
+        ctx.fill();
+      }
+    }
+
+    function drawClouds() {
+      ctx.save();
+      for (const c of clouds) {
+        const litBoost = skyFlash * 0.16;
+        for (const p of c.puffs) {
+          const px = c.x + p.ox * c.scale;
+          const py = c.y + p.oy * c.scale;
+          const rx = p.rx * c.scale;
+          const ry = p.ry * c.scale;
+          const g = ctx.createRadialGradient(px, py, ry * 0.1, px, py, rx);
+          if (litBoost > 0.02) {
+            g.addColorStop(0, `rgba(${skyFlashColor}, ${(c.alpha * 0.65 + litBoost).toFixed(3)})`);
+            g.addColorStop(0.6, `rgba(38, 60, 92, ${(c.alpha * 0.8).toFixed(3)})`);
+          } else {
+            g.addColorStop(0, `rgba(48, 72, 108, ${(c.alpha * 1.15).toFixed(3)})`);
+            g.addColorStop(0.6, `rgba(24, 40, 68, ${(c.alpha * 0.6).toFixed(3)})`);
+          }
+          g.addColorStop(1, "rgba(0, 0, 0, 0)");
+          ctx.fillStyle = g;
+          ctx.beginPath();
+          ctx.ellipse(px, py, rx, ry, 0, 0, Math.PI * 2);
+          ctx.fill();
+        }
+      }
+      ctx.restore();
+    }
+
+    function drawDistantCoast() {
+      // Smooth silhouette of เขาแหลมหญ้า / เกาะเสม็ด layers fading into night mist
+      const hScale = clamp(height / 760, 0.65, 1.25);
+
+      // Far ridge
+      ctx.fillStyle = "rgba(8, 19, 34, 0.82)";
+      ctx.beginPath();
+      ctx.moveTo(0, horizonY);
+      const pts1 = [
+        [0.00, 34], [0.08, 42], [0.16, 26], [0.24, 18], [0.33, 28],
+        [0.42, 14], [0.51, 9],  [0.60, 16], [0.69, 25], [0.78, 36],
+        [0.88, 28], [0.95, 38], [1.00, 26]
+      ];
+      for (let i = 0; i < pts1.length - 1; i++) {
+        const x1 = pts1[i][0] * width;
+        const y1 = horizonY - pts1[i][1] * hScale;
+        const x2 = pts1[i + 1][0] * width;
+        const y2 = horizonY - pts1[i + 1][1] * hScale;
+        ctx.quadraticCurveTo(x1, y1, (x1 + x2) * 0.5, (y1 + y2) * 0.5);
+      }
+      ctx.lineTo(width, horizonY);
+      ctx.closePath();
+      ctx.fill();
+
+      // Closer low cape silhouette
+      ctx.fillStyle = "#061120";
+      ctx.beginPath();
+      ctx.moveTo(0, horizonY);
+      ctx.quadraticCurveTo(width * 0.14, horizonY - 26 * hScale, width * 0.30, horizonY - 6 * hScale);
+      ctx.quadraticCurveTo(width * 0.52, horizonY - 2 * hScale, width * 0.68, horizonY - 9 * hScale);
+      ctx.quadraticCurveTo(width * 0.86, horizonY - 24 * hScale, width, horizonY - 12 * hScale);
+      ctx.lineTo(width, horizonY + 2);
+      ctx.lineTo(0, horizonY + 2);
+      ctx.closePath();
+      ctx.fill();
+
+      // Distant twinkling Rayong shoreline lights
+      for (const l of distantLights) {
+        const lx = l.nx * width;
+        const ly = horizonY - 1.5 + l.dy;
+        const tw = 0.6 + 0.4 * Math.sin(timeSec * l.speed + l.phase);
+        const a = l.alpha * tw;
+        ctx.fillStyle = `rgba(${l.color}, ${a.toFixed(3)})`;
+        ctx.beginPath();
+        ctx.arc(lx, ly, l.r, 0, Math.PI * 2);
+        ctx.fill();
+      }
+
+      // Soft blinking harbor beacon (ไฟนำร่องปากน้ำระยอง)
+      const beaconX = width * 0.415;
+      const beaconY = horizonY - 7;
+      const blink = Math.pow(Math.max(0, Math.sin(timeSec * 1.9)), 6);
+      if (blink > 0.08) {
+        const bg = ctx.createRadialGradient(beaconX, beaconY, 0, beaconX, beaconY, 16);
+        bg.addColorStop(0, `rgba(255, 118, 88, ${(blink * 0.88).toFixed(3)})`);
+        bg.addColorStop(1, "rgba(255, 118, 88, 0)");
+        ctx.fillStyle = bg;
+        ctx.beginPath();
+        ctx.arc(beaconX, beaconY, 16, 0, Math.PI * 2);
+        ctx.fill();
+      }
+    }
+
+    function drawFireworks() {
+      ctx.save();
+      ctx.globalCompositeOperation = "lighter";
+
+      // Rising ascent rockets with glowing ember trail
+      for (const r of rockets) {
+        if (r.trail.length > 1) {
+          for (let i = 1; i < r.trail.length; i++) {
+            const p0 = r.trail[i - 1];
+            const p1 = r.trail[i];
+            const t = i / r.trail.length;
+            ctx.strokeStyle = `rgba(${r.palette.rgb}, ${(t * 0.72).toFixed(3)})`;
+            ctx.lineWidth = 0.7 + t * 1.8;
+            ctx.beginPath();
+            ctx.moveTo(p0.x, p0.y);
+            ctx.lineTo(p1.x, p1.y);
+            ctx.stroke();
+          }
+        }
+        const hg = ctx.createRadialGradient(r.x, r.y, 0, r.x, r.y, 11);
+        hg.addColorStop(0, "rgba(255, 255, 240, 0.98)");
+        hg.addColorStop(0.4, `rgba(${r.palette.rgb}, 0.55)`);
+        hg.addColorStop(1, "rgba(0, 0, 0, 0)");
+        ctx.fillStyle = hg;
+        ctx.beginPath();
+        ctx.arc(r.x, r.y, 11, 0, Math.PI * 2);
+        ctx.fill();
+      }
+
+      // Firework bursts & drooping willow tails
+      for (const p of particles) {
+        const ratio = p.age / p.life;
+        const alpha = clamp(1 - Math.pow(ratio, 1.55), 0, 1);
+        const twinkle = (p.kind === "willow" && ratio > 0.38)
+          ? 0.45 + 0.55 * Math.sin(timeSec * 21 + p.twinklePhase)
+          : 1;
+
+        // Luminous tapered trail
+        if (p.history.length > 1) {
+          for (let i = 1; i < p.history.length; i++) {
+            const h0 = p.history[i - 1];
+            const h1 = p.history[i];
+            const ht = i / p.history.length;
+            ctx.strokeStyle = `rgba(${p.palette.rgb}, ${(alpha * ht * 0.72 * twinkle).toFixed(3)})`;
+            ctx.lineWidth = p.size * ht * 0.92;
+            ctx.lineCap = "round";
+            ctx.beginPath();
+            ctx.moveTo(h0.x, h0.y);
+            ctx.lineTo(h1.x, h1.y);
+            ctx.stroke();
+          }
+        }
+
+        // Glowing spark head
+        const headR = p.size * (ratio < 0.25 ? 1.5 : 1.05);
+        ctx.fillStyle = ratio < 0.22
+          ? p.palette.core
+          : `rgba(${p.palette.rgb}, ${(alpha * twinkle).toFixed(3)})`;
+        ctx.beginPath();
+        ctx.arc(p.x, p.y, headR, 0, Math.PI * 2);
+        ctx.fill();
+      }
+
+      ctx.restore();
+    }
+
+    function drawSeaAndReflections() {
+      const seaH = height - horizonY;
+      const isMobile = width < 640;
+      const chediX = width * (isMobile ? 0.22 : 0.175);
+      const moon = getMoonPos();
+
+      // Deep Gulf of Thailand night sea base
+      const waterGrad = ctx.createLinearGradient(0, horizonY, 0, height);
+      waterGrad.addColorStop(0.0, "#0b1e34");
+      waterGrad.addColorStop(0.24, "#061426");
+      waterGrad.addColorStop(0.62, "#030b16");
+      waterGrad.addColorStop(1.0, "#01050c");
+      ctx.fillStyle = waterGrad;
+      ctx.fillRect(0, horizonY, width, seaH);
+
+      // Subtle atmospheric horizon line sheen
+      const hLine = ctx.createLinearGradient(0, horizonY - 1, 0, horizonY + 8);
+      hLine.addColorStop(0, "rgba(130, 178, 224, 0.22)");
+      hLine.addColorStop(1, "rgba(130, 178, 224, 0)");
+      ctx.fillStyle = hLine;
+      ctx.fillRect(0, horizonY - 1, width, 9);
+
+      // Build combined dynamic reflection list
+      const shimmerCols = [
+        // Moon silver light path
+        { x: moon.x, rgb: "224, 236, 255", intensity: 0.34, spread: moon.r * 2.4, reach: 0.92 },
+        // Phra Chedi Klang Nam warm gold reflection
+        { x: chediX, rgb: "255, 192, 82", intensity: 0.72 + Math.sin(timeSec * 2.1) * 0.08, spread: clamp(width * 0.095, 58, 145), reach: 0.85 },
+        // Distant shoreline warm glint
+        { x: width * 0.56, rgb: "255, 184, 96", intensity: 0.12, spread: width * 0.25, reach: 0.28 }
+      ];
+
+      // Squid boat emerald-green reflection columns
+      for (const b of squidBoats) {
+        const bx = b.nx * width;
+        const glow = 0.82 + 0.18 * Math.sin(timeSec * 2.3 + b.flickerPhase);
+        shimmerCols.push({
+          x: bx,
+          rgb: "46, 248, 174",
+          intensity: 0.62 * b.scale * glow,
+          spread: clamp(44 * b.scale, 22, 62),
+          reach: 0.44 + b.depth * 0.45,
+          startDepth: b.depth
+        });
+      }
+
+      // Live firework reflection columns
+      for (const fe of seaEmitters) {
+        shimmerCols.push({
+          x: fe.x,
+          rgb: fe.rgb,
+          intensity: fe.intensity * 0.72,
+          spread: fe.spread,
+          reach: 0.82
+        });
+      }
+
+      // Draw soft diffused water glow pools under major light sources
+      ctx.save();
+      ctx.globalCompositeOperation = "lighter";
+      for (const col of shimmerCols) {
+        const topY = horizonY + (col.startDepth ? col.startDepth * seaH * 0.78 : 0);
+        const poolH = seaH * col.reach;
+        const g = ctx.createRadialGradient(col.x, topY + 6, 4, col.x, topY + poolH * 0.28, col.spread * 1.4);
+        g.addColorStop(0, `rgba(${col.rgb}, ${(col.intensity * 0.22).toFixed(3)})`);
+        g.addColorStop(0.45, `rgba(${col.rgb}, ${(col.intensity * 0.08).toFixed(3)})`);
+        g.addColorStop(1, "rgba(0, 0, 0, 0)");
+        ctx.fillStyle = g;
+        ctx.beginPath();
+        ctx.ellipse(col.x, topY + poolH * 0.2, col.spread * 1.4, poolH * 0.48, 0, 0, Math.PI * 2);
+        ctx.fill();
+      }
+
+      // Draw shimmering broken wave-line reflections across columns
+      for (const col of shimmerCols) {
+        const startD = col.startDepth || 0;
+        const rows = Math.max(12, Math.floor((col.reach * 42)));
+        for (let i = 0; i < rows; i++) {
+          const u = i / rows;
+          const depth = startD + u * (col.reach * (1 - startD * 0.65));
+          if (depth > 0.99) break;
+          const y = horizonY + 2 + depth * (seaH - 4);
+          const wave = Math.sin(y * 0.34 - timeSec * 2.2 + col.x * 0.05) +
+                       0.5 * Math.cos(y * 0.19 + timeSec * 1.6);
+          const spreadNow = col.spread * (0.28 + u * 1.05) * (0.72 + 0.28 * Math.sin(i * 1.9 + timeSec * 2.4));
+          const xOffset = wave * (3 + depth * 12);
+          const alpha = col.intensity * (1 - u * 0.84) * (0.34 + 0.30 * Math.max(0, wave));
+          if (alpha < 0.025) continue;
+
+          ctx.strokeStyle = `rgba(${col.rgb}, ${alpha.toFixed(3)})`;
+          ctx.lineWidth = 1.0 + depth * 2.4;
+          ctx.beginPath();
+          ctx.moveTo(col.x + xOffset - spreadNow, y);
+          ctx.lineTo(col.x + xOffset + spreadNow, y);
+          ctx.stroke();
+        }
+      }
+      ctx.restore();
+
+      // Subtle ambient moonlight water wave facets
+      ctx.save();
+      for (const wr of waterRipples) {
+        const x = (((wr.u + timeSec * wr.speed) % 1) + 1) % 1 * width;
+        const y = horizonY + 3 + wr.depth * (seaH - 6);
+        const shimmer = 0.55 + 0.45 * Math.sin(timeSec * 1.8 + wr.phase);
+        ctx.strokeStyle = `rgba(140, 186, 228, ${(wr.alpha * shimmer).toFixed(3)})`;
+        ctx.lineWidth = 0.7 + wr.depth * 1.1;
+        ctx.beginPath();
+        ctx.moveTo(x - wr.len * 0.5, y);
+        ctx.lineTo(x + wr.len * 0.5, y);
+        ctx.stroke();
+      }
+      ctx.restore();
+    }
+
+    function drawSquidBoats() {
+      const seaH = height - horizonY;
+      for (const b of squidBoats) {
+        const bx = b.nx * width;
+        const bob = Math.sin(timeSec * b.speed + b.phase) * (2.2 * b.scale);
+        const tilt = Math.cos(timeSec * b.speed + b.phase) * 0.028;
+        const by = horizonY + b.depth * (seaH * 0.78) + bob;
+        const s = b.scale * clamp(width / 1280, 0.72, 1.18);
+        const glow = 0.85 + 0.15 * Math.sin(timeSec * 2.6 + b.flickerPhase);
+
+        ctx.save();
+        ctx.translate(bx, by);
+        ctx.rotate(tilt);
+
+        // Signature Rayong emerald-green squid lamp atmospheric halo
+        const halo = ctx.createRadialGradient(0, -10 * s, 2 * s, 0, -10 * s, 54 * s);
+        halo.addColorStop(0, `rgba(116, 255, 208, ${(0.38 * glow).toFixed(3)})`);
+        halo.addColorStop(0.32, `rgba(38, 240, 166, ${(0.16 * glow).toFixed(3)})`);
+        halo.addColorStop(1, "rgba(0, 0, 0, 0)");
+        ctx.fillStyle = halo;
+        ctx.beginPath();
+        ctx.ellipse(0, -10 * s, 56 * s, 32 * s, 0, 0, Math.PI * 2);
+        ctx.fill();
+
+        // Wooden hull silhouette with green rim-lighting from overhead lamps
+        ctx.fillStyle = "#08171c";
+        ctx.beginPath();
+        ctx.moveTo(-26 * s, -2 * s);
+        ctx.lineTo(26 * s, -2 * s);
+        ctx.lineTo(18 * s, 6 * s);
+        ctx.lineTo(-20 * s, 6 * s);
+        ctx.closePath();
+        ctx.fill();
+
+        // Green top deck rim highlight
+        ctx.strokeStyle = `rgba(98, 255, 202, ${(0.55 * glow).toFixed(3)})`;
+        ctx.lineWidth = Math.max(0.8, 1.2 * s);
+        ctx.beginPath();
+        ctx.moveTo(-25 * s, -2 * s);
+        ctx.lineTo(25 * s, -2 * s);
+        ctx.stroke();
+
+        // Wheelhouse / cabin
+        ctx.fillStyle = "#0b1e24";
+        ctx.fillRect(-8 * s, -11 * s, 14 * s, 9 * s);
+        // Tiny warm cabin window
+        ctx.fillStyle = "rgba(255, 224, 152, 0.72)";
+        ctx.fillRect(-4 * s, -8.5 * s, 5 * s, 3 * s);
+
+        // Overhead squid lamp boom arms
+        ctx.strokeStyle = "rgba(18, 42, 46, 0.9)";
+        ctx.lineWidth = Math.max(0.8, 1.1 * s);
+        ctx.beginPath();
+        ctx.moveTo(-28 * s, -17 * s);
+        ctx.lineTo(28 * s, -17 * s);
+        ctx.moveTo(-12 * s, -2 * s);
+        ctx.lineTo(-12 * s, -17 * s);
+        ctx.moveTo(12 * s, -2 * s);
+        ctx.lineTo(12 * s, -17 * s);
+        ctx.stroke();
+
+        // Row of blazing emerald halogen squid bulbs
+        const bulbCount = s > 0.65 ? 7 : 5;
+        for (let i = 0; i < bulbCount; i++) {
+          const u = i / (bulbCount - 1) - 0.5;
+          const lx = u * 48 * s;
+          const ly = -16.5 * s;
+          ctx.fillStyle = `rgba(220, 255, 244, ${(0.95 * glow).toFixed(3)})`;
+          ctx.beginPath();
+          ctx.arc(lx, ly, Math.max(1.0, 1.9 * s), 0, Math.PI * 2);
+          ctx.fill();
+        }
+
+        ctx.restore();
+      }
+    }
+
+    function drawPhraChediKlangNam() {
+      const isMobile = width < 640;
+      const cx = width * (isMobile ? 0.22 : 0.175);
+      const s = clamp(Math.min(width / 1280, height / 760), isMobile ? 0.58 : 0.68, 1.18);
+      const groundY = horizonY + 8 * s;
+      const shimmer = 0.94 + 0.06 * Math.sin(timeSec * 2.1);
+
+      ctx.save();
+
+      // Warm golden aura around the illuminated chedi
+      const aura = ctx.createRadialGradient(cx, groundY - 76 * s, 8 * s, cx, groundY - 76 * s, 128 * s);
+      aura.addColorStop(0, `rgba(255, 212, 118, ${(0.28 * shimmer).toFixed(3)})`);
+      aura.addColorStop(0.42, `rgba(255, 162, 54, ${(0.11 * shimmer).toFixed(3)})`);
+      aura.addColorStop(1, "rgba(0, 0, 0, 0)");
+      ctx.fillStyle = aura;
+      ctx.beginPath();
+      ctx.arc(cx, groundY - 76 * s, 128 * s, 0, Math.PI * 2);
+      ctx.fill();
+
+      // Architectural silhouette helper for authentic Thai Chedi (ทรงระฆัง)
+      const chediGrad = ctx.createLinearGradient(cx, groundY - 190 * s, cx, groundY - 8 * s);
+      chediGrad.addColorStop(0.0, "#fff8db");
+      chediGrad.addColorStop(0.18, "#ffe494");
+      chediGrad.addColorStop(0.46, "#f7be55");
+      chediGrad.addColorStop(0.76, "#cf862a");
+      chediGrad.addColorStop(1.0, "#754614");
+
+      const baseY = groundY - 12 * s;
+
+      // Shadow side backing for depth
+      ctx.fillStyle = chediGrad;
+      ctx.beginPath();
+
+      // Base foundation tiers (ฐานเขียง + ฐานปัทม์)
+      ctx.moveTo(cx - 56 * s, baseY);
+      ctx.lineTo(cx + 56 * s, baseY);
+      ctx.lineTo(cx + 54 * s, baseY - 10 * s);
+      ctx.lineTo(cx + 46 * s, baseY - 12 * s);
+      ctx.lineTo(cx + 45 * s, baseY - 22 * s);
+      ctx.lineTo(cx + 38 * s, baseY - 26 * s);
+      ctx.lineTo(cx + 37 * s, baseY - 38 * s);
+      ctx.lineTo(cx + 31 * s, baseY - 42 * s);
+
+      // Lotus base (บัวคว่ำ-บัวหงาย) & Bell dome (องค์ระฆัง)
+      ctx.bezierCurveTo(
+        cx + 33 * s, baseY - 56 * s,
+        cx + 28 * s, baseY - 78 * s,
+        cx + 15 * s, baseY - 88 * s
+      );
+      // Throne square (บัลลังก์)
+      ctx.lineTo(cx + 16 * s, baseY - 96 * s);
+      ctx.lineTo(cx + 12 * s, baseY - 98 * s);
+      // Ringed spire (ปล้องไฉน) tapering smoothly upward
+      ctx.lineTo(cx + 10.5 * s, baseY - 108 * s);
+      ctx.lineTo(cx + 4.5 * s, baseY - 148 * s);
+      // Finial bud & pinnacle (ปลียอด / ยอดฉัตร)
+      ctx.lineTo(cx + 2.2 * s, baseY - 166 * s);
+      ctx.lineTo(cx, baseY - 186 * s);
+      ctx.lineTo(cx - 2.2 * s, baseY - 166 * s);
+      ctx.lineTo(cx - 4.5 * s, baseY - 148 * s);
+      ctx.lineTo(cx - 10.5 * s, baseY - 108 * s);
+      ctx.lineTo(cx - 12 * s, baseY - 98 * s);
+      ctx.lineTo(cx - 16 * s, baseY - 96 * s);
+      ctx.lineTo(cx - 15 * s, baseY - 88 * s);
+      ctx.bezierCurveTo(
+        cx - 28 * s, baseY - 78 * s,
+        cx - 33 * s, baseY - 56 * s,
+        cx - 31 * s, baseY - 42 * s
+      );
+      ctx.lineTo(cx - 37 * s, baseY - 38 * s);
+      ctx.lineTo(cx - 38 * s, baseY - 26 * s);
+      ctx.lineTo(cx - 45 * s, baseY - 22 * s);
+      ctx.lineTo(cx - 46 * s, baseY - 12 * s);
+      ctx.lineTo(cx - 54 * s, baseY - 10 * s);
+      ctx.closePath();
+      ctx.fill();
+
+      // Subtle architectural right-side warm shadow for 3D volume
+      const shadowGrad = ctx.createLinearGradient(cx - 22 * s, 0, cx + 48 * s, 0);
+      shadowGrad.addColorStop(0.0, "rgba(255, 250, 224, 0.22)");
+      shadowGrad.addColorStop(0.45, "rgba(0, 0, 0, 0)");
+      shadowGrad.addColorStop(1.0, "rgba(42, 22, 6, 0.42)");
+      ctx.fillStyle = shadowGrad;
+      ctx.fill();
+
+      // Delicate ring grooves on ปล้องไฉน (spire rings)
+      ctx.strokeStyle = "rgba(110, 62, 16, 0.55)";
+      ctx.lineWidth = Math.max(0.7, 1.0 * s);
+      for (let r = 0; r < 9; r++) {
+        const t = r / 8;
+        const ry = baseY - (103 + t * 40) * s;
+        const rw = (11.2 - t * 6.4) * s;
+        ctx.beginPath();
+        ctx.moveTo(cx - rw, ry);
+        ctx.lineTo(cx + rw, ry);
+        ctx.stroke();
+      }
+
+      // Warm lit central shrine doorway (ซุ้มจระนำ / ประตูฐาน)
+      ctx.fillStyle = "#5c3410";
+      ctx.beginPath();
+      ctx.moveTo(cx - 9 * s, baseY - 12 * s);
+      ctx.lineTo(cx - 9 * s, baseY - 30 * s);
+      ctx.quadraticCurveTo(cx, baseY - 40 * s, cx + 9 * s, baseY - 30 * s);
+      ctx.lineTo(cx + 9 * s, baseY - 12 * s);
+      ctx.closePath();
+      ctx.fill();
+      ctx.fillStyle = "rgba(255, 214, 128, 0.85)";
+      ctx.beginPath();
+      ctx.moveTo(cx - 4.5 * s, baseY - 12 * s);
+      ctx.lineTo(cx - 4.5 * s, baseY - 26 * s);
+      ctx.quadraticCurveTo(cx, baseY - 32 * s, cx + 4.5 * s, baseY - 26 * s);
+      ctx.lineTo(cx + 4.5 * s, baseY - 12 * s);
+      ctx.closePath();
+      ctx.fill();
+
+      // Base balustrades & flanking small corner stupas (เจดีย์มุม)
+      for (const side of [-1, 1]) {
+        const sx = cx + side * 48 * s;
+        ctx.fillStyle = side < 0 ? "#f0b44e" : "#b87424";
+        ctx.beginPath();
+        ctx.moveTo(sx - 6 * s, baseY - 10 * s);
+        ctx.lineTo(sx + 6 * s, baseY - 10 * s);
+        ctx.lineTo(sx + 4 * s, baseY - 24 * s);
+        ctx.lineTo(sx, baseY - 38 * s);
+        ctx.lineTo(sx - 4 * s, baseY - 24 * s);
+        ctx.closePath();
+        ctx.fill();
+
+        // Warm uplight spots along terrace
+        const lg = ctx.createRadialGradient(cx + side * 26 * s, baseY - 10 * s, 0, cx + side * 26 * s, baseY - 10 * s, 18 * s);
+        lg.addColorStop(0, "rgba(255, 232, 168, 0.72)");
+        lg.addColorStop(1, "rgba(255, 178, 62, 0)");
+        ctx.fillStyle = lg;
+        ctx.beginPath();
+        ctx.arc(cx + side * 26 * s, baseY - 10 * s, 18 * s, 0, Math.PI * 2);
+        ctx.fill();
+      }
+
+      // Terrace wall & glowing lanterns
+      ctx.fillStyle = "#4d2f12";
+      ctx.fillRect(cx - 72 * s, baseY - 3 * s, 144 * s, 10 * s);
+      for (let i = -3; i <= 3; i++) {
+        const lx = cx + i * 21 * s;
+        const tw = 0.78 + 0.22 * Math.sin(timeSec * 3.0 + i * 1.1);
+        ctx.fillStyle = `rgba(255, 234, 176, ${tw.toFixed(3)})`;
+        ctx.beginPath();
+        ctx.arc(lx, baseY - 3 * s, 1.9 * s, 0, Math.PI * 2);
+        ctx.fill();
+      }
+
+      // Starlight glint at very top of spire
+      const tipY = baseY - 187 * s;
+      const tipTw = 0.6 + 0.4 * Math.sin(timeSec * 4.4);
+      const tipG = ctx.createRadialGradient(cx, tipY, 0, cx, tipY, 13 * s);
+      tipG.addColorStop(0, `rgba(255, 252, 230, ${tipTw.toFixed(3)})`);
+      tipG.addColorStop(0.4, `rgba(255, 210, 106, ${(tipTw * 0.45).toFixed(3)})`);
+      tipG.addColorStop(1, "rgba(0, 0, 0, 0)");
+      ctx.fillStyle = tipG;
+      ctx.beginPath();
+      ctx.arc(cx, tipY, 13 * s, 0, Math.PI * 2);
+      ctx.fill();
+
+      // Mangrove island (ป่าชายเลนเกาะกลางน้ำ) hugging the chedi base
+      for (const m of mangroveClusters) {
+        const cVal = Math.round(6 + m.shade * 12);
+        ctx.fillStyle = `rgb(${cVal}, ${Math.round(cVal * 1.7 + 5)}, ${Math.round(cVal * 1.3 + 4)})`;
+        ctx.beginPath();
+        ctx.ellipse(m.x, m.y, m.rx, m.ry, 0, 0, Math.PI * 2);
+        ctx.fill();
+      }
+
+      // Subtle warm golden rim light on mangrove treetops nearest the chedi
+      const rim = ctx.createRadialGradient(cx, groundY - 8 * s, 6 * s, cx, groundY - 8 * s, 96 * s);
+      rim.addColorStop(0, "rgba(255, 192, 82, 0.20)");
+      rim.addColorStop(1, "rgba(255, 192, 82, 0)");
+      ctx.fillStyle = rim;
+      ctx.beginPath();
+      ctx.ellipse(cx, groundY + 1 * s, 108 * s, 26 * s, 0, 0, Math.PI * 2);
+      ctx.fill();
+
+      // Soft waterline edge along island
+      ctx.fillStyle = "#030912";
+      ctx.beginPath();
+      ctx.ellipse(cx, groundY + 10 * s, 156 * s, 10 * s, 0, 0, Math.PI * 2);
+      ctx.fill();
+
+      ctx.restore();
+    }
+
+    function drawBeachAndPalms() {
+      const seaH = height - horizonY;
+      ctx.save();
+
+      // Distant casuarina/pine silhouette behind the right beach bend
+      for (const tr of casuarinaTrees) {
+        const tx = tr.nx * width;
+        const ty = horizonY + 3;
+        ctx.fillStyle = "#050d17";
+        ctx.beginPath();
+        ctx.ellipse(tx, ty - tr.h * 0.48, tr.w * 0.55, tr.h * 0.56, 0, 0, Math.PI * 2);
+        ctx.fill();
+      }
+
+      // Curved wet-sand Rayong beach foreground on the right
+      const beachStartX = width * 0.68;
+      const traceShoreCurve = (offsetY) => {
+        ctx.beginPath();
+        ctx.moveTo(beachStartX + offsetY * 0.8, horizonY + 6 + offsetY);
+        ctx.bezierCurveTo(
+          width * 0.78 + offsetY * 0.6, horizonY + seaH * 0.14 + offsetY,
+          width * 0.74 + offsetY * 0.4, horizonY + seaH * 0.52 + offsetY,
+          width * 0.64 + offsetY * 0.2, height + 8
+        );
+      };
+
+      const beachPath = (offsetY) => {
+        traceShoreCurve(offsetY);
+        ctx.lineTo(width + 10, height + 8);
+        ctx.lineTo(width + 10, horizonY - 2);
+        ctx.closePath();
+      };
+
+      // Animated gentle lapping sea foam wave washing onto the beach
+      const surfWave = Math.sin(timeSec * 0.95);
+      const foamOffset = surfWave * 11;
+      const foamAlpha = 0.16 + 0.14 * Math.max(0, surfWave);
+
+      ctx.save();
+      traceShoreCurve(-6 + foamOffset);
+      ctx.strokeStyle = `rgba(182, 214, 240, ${foamAlpha.toFixed(3)})`;
+      ctx.lineWidth = 3.2;
+      ctx.lineCap = "round";
+      ctx.stroke();
+
+      traceShoreCurve(-13 + foamOffset * 0.72);
+      ctx.strokeStyle = `rgba(140, 186, 224, ${(foamAlpha * 0.52).toFixed(3)})`;
+      ctx.lineWidth = 1.6;
+      ctx.stroke();
+      ctx.restore();
+
+      // Sand silhouette with subtle moonlight / golden firework reflection sheen
+      beachPath(0);
+      const sandGrad = ctx.createLinearGradient(width * 0.72, horizonY, width, height);
+      sandGrad.addColorStop(0.0, "#0b1420");
+      sandGrad.addColorStop(0.45, "#070c14");
+      sandGrad.addColorStop(1.0, "#03060c");
+      ctx.fillStyle = sandGrad;
+      ctx.fill();
+
+      // Warm faint beachside string lights
+      for (const l of beachLights) {
+        const lx = l.nx * width;
+        const ly = horizonY + l.dy;
+        const tw = 0.7 + 0.3 * Math.sin(timeSec * 2.1 + l.phase);
+        const lg = ctx.createRadialGradient(lx, ly, 0, lx, ly, 16);
+        lg.addColorStop(0, `rgba(255, 218, 146, ${(0.45 * tw).toFixed(3)})`);
+        lg.addColorStop(1, "rgba(255, 178, 72, 0)");
+        ctx.fillStyle = lg;
+        ctx.beginPath();
+        ctx.arc(lx, ly, 16, 0, Math.PI * 2);
+        ctx.fill();
+
+        ctx.fillStyle = `rgba(255, 240, 198, ${(0.85 * tw).toFixed(3)})`;
+        ctx.beginPath();
+        ctx.arc(lx, ly, 1.4, 0, Math.PI * 2);
+        ctx.fill();
+      }
+
+      // Realistic curved Coconut Palm silhouettes with feathery swaying fronds
+      for (const p of palmTrees) {
+        const rootX = p.nx * width;
+        const rootY = horizonY + seaH * 0.32;
+        const breeze = Math.sin(timeSec * p.swaySpeed + p.phase) * 9
+                     + Math.sin(timeSec * 1.9 + p.phase * 1.4) * 2.5;
+        const topX = rootX + p.lean + breeze;
+        const topY = rootY - p.h;
+        const ctrlX = rootX + p.lean * 0.34 + breeze * 0.3;
+        const ctrlY = rootY - p.h * 0.56;
+
+        // Tapered trunk polygon
+        const segs = 12;
+        const leftPts = [];
+        const rightPts = [];
+        for (let i = 0; i <= segs; i++) {
+          const t = i / segs;
+          const inv = 1 - t;
+          const x = inv * inv * rootX + 2 * inv * t * ctrlX + t * t * topX;
+          const y = inv * inv * rootY + 2 * inv * t * ctrlY + t * t * topY;
+          const halfW = (p.baseW * (1 - t * 0.62)) * 0.5;
+          leftPts.push([x - halfW, y]);
+          rightPts.push([x + halfW, y]);
+        }
+
+        ctx.fillStyle = "#04080f";
+        ctx.beginPath();
+        ctx.moveTo(leftPts[0][0], leftPts[0][1]);
+        for (let i = 1; i <= segs; i++) ctx.lineTo(leftPts[i][0], leftPts[i][1]);
+        for (let i = segs; i >= 0; i--) ctx.lineTo(rightPts[i][0], rightPts[i][1]);
+        ctx.closePath();
+        ctx.fill();
+
+        // Feathery arching coconut fronds
+        for (let f = 0; f < p.fronds; f++) {
+          const spread = (f / (p.fronds - 1)) * 2 - 1; // -1..1
+          const baseAngle = -Math.PI * 0.5 + spread * 1.42;
+          const swayAngle = baseAngle + Math.sin(timeSec * (p.swaySpeed + 0.55) + p.phase + f * 0.7) * 0.085;
+          const len = p.frondLen * (0.78 + 0.28 * (1 - Math.abs(spread) * 0.4));
+          const endX = topX + Math.cos(swayAngle) * len;
+          const endY = topY + Math.sin(swayAngle) * len + len * 0.36;
+          const fCtrlX = topX + Math.cos(swayAngle) * len * 0.52;
+          const fCtrlY = topY + Math.sin(swayAngle) * len * 0.48 - len * 0.14;
+
+          // Spine
+          ctx.strokeStyle = "#04080f";
+          ctx.lineWidth = 2.0;
+          ctx.beginPath();
+          ctx.moveTo(topX, topY);
+          ctx.quadraticCurveTo(fCtrlX, fCtrlY, endX, endY);
+          ctx.stroke();
+
+          // Hanging individual leaflets for authentic silhouette
+          const leaflets = 14;
+          ctx.strokeStyle = "#040911";
+          ctx.lineWidth = 1.65;
+          for (let lf = 2; lf <= leaflets; lf++) {
+            const t = lf / leaflets;
+            const inv = 1 - t;
+            const bx = inv * inv * topX + 2 * inv * t * fCtrlX + t * t * endX;
+            const by = inv * inv * topY + 2 * inv * t * fCtrlY + t * t * endY;
+            const droopLen = (11 + 12 * Math.sin(t * Math.PI)) * (len / 72);
+            const sideShift = (endX > topX ? 1 : -1) * droopLen * 0.34;
+            ctx.beginPath();
+            ctx.moveTo(bx, by);
+            ctx.lineTo(bx + sideShift, by + droopLen);
+            ctx.stroke();
+          }
+
+          // Subtle rim-light on palm frond edge when firework flashes
+          if (skyFlash > 0.08) {
+            ctx.strokeStyle = `rgba(${skyFlashColor}, ${(skyFlash * 0.36).toFixed(3)})`;
+            ctx.lineWidth = 1.0;
+            ctx.beginPath();
+            ctx.moveTo(topX, topY);
+            ctx.quadraticCurveTo(fCtrlX, fCtrlY, endX, endY);
+            ctx.stroke();
+          }
+        }
+
+        // Coconut cluster under crown
+        ctx.fillStyle = "#050910";
+        ctx.beginPath();
+        ctx.arc(topX - 3, topY + 4, 3.6, 0, Math.PI * 2);
+        ctx.arc(topX + 3, topY + 5, 3.2, 0, Math.PI * 2);
+        ctx.fill();
+      }
+
+      ctx.restore();
+    }
+
+    // =========================================================================
+    // COUNTDOWN STATE MACHINE & DOM SYNC
+    // =========================================================================
+    function updateCountdownUI(diffMs) {
+      if (diffMs <= 0) {
+        if (mode !== "celebrate") {
+          mode = "celebrate";
+          overlay.className = "countdown-overlay mode-celebrate";
+          tapHint.classList.add("visible");
+          skyFlash = 0.92;
+          skyFlashColor = "255, 212, 118";
+          skyFlashX = 0.5;
+          skyFlashY = 0.28;
+          if (!celebratedOnce || testModeActive) {
+            celebratedOnce = true;
+            triggerOpeningSalvo();
+          }
+        }
+        return;
+      }
+
+      if (diffMs <= 10000) {
+        if (mode !== "final10") {
+          mode = "final10";
+          overlay.className = "countdown-overlay mode-final10";
+          tapHint.classList.remove("visible");
+          lastFinalSecond = -1;
+        }
+        const sec = clamp(Math.ceil(diffMs / 1000), 1, 10);
+        if (sec !== lastFinalSecond) {
+          lastFinalSecond = sec;
+          finalNum.textContent = String(sec);
+          finalSub.textContent = `00 : 00 : ${pad2(sec)}`;
+          // Retrigger CSS pop animation smoothly
+          finalNum.classList.remove("pop");
+          void finalNum.offsetWidth;
+          finalNum.classList.add("pop");
+
+          // Atmospheric sky flash synced to each second
+          skyFlash = Math.max(skyFlash, 0.42);
+          skyFlashColor = "255, 214, 128";
+          skyFlashX = 0.5;
+          skyFlashY = 0.30;
+
+          if (sec <= 3) {
+            for (let i = 0; i < 6; i++) emitAnticipationSpark();
+          }
+        }
+        return;
+      }
+
+      if (mode !== "countdown") {
+        mode = "countdown";
+        overlay.className = "countdown-overlay";
+        tapHint.classList.remove("visible");
+      }
+
+      const totalSec = Math.max(0, Math.ceil(diffMs / 1000));
+      if (totalSec !== lastNormalSec) {
+        lastNormalSec = totalSec;
+        const d = Math.floor(totalSec / 86400);
+        const h = Math.floor((totalSec % 86400) / 3600);
+        const m = Math.floor((totalSec % 3600) / 60);
+        const s = totalSec % 60;
+        valDays.textContent = pad2(d);
+        valHours.textContent = pad2(h);
+        valMins.textContent = pad2(m);
+        valSecs.textContent = pad2(s);
+      }
+    }
+
+    // =========================================================================
+    // MAIN ANIMATION LOOP
+    // =========================================================================
+    function frame(nowMs) {
+      const dt = Math.min((nowMs - lastFrameMs) / 1000, 0.05);
+      lastFrameMs = nowMs;
+      timeSec += dt;
+
+      const diffMs = getEffectiveTargetEpoch() - Date.now();
+      updateCountdownUI(diffMs);
+
+      if (mode === "final10" && diffMs <= 3400 && Math.random() < dt * 9) {
+        emitAnticipationSpark();
+      }
+
+      updateSimulation(dt);
+
+      // Render back-to-front for natural coastal atmospheric depth
+      drawSky();
+      drawClouds();
+      drawDistantCoast();
+      drawFireworks();
+      drawSeaAndReflections();
+      drawSquidBoats();
+      drawPhraChediKlangNam();
+      drawBeachAndPalms();
+
+      requestAnimationFrame(frame);
+    }
+
+    // =========================================================================
+    // INTERACTIONS: Click/Tap Sky to Launch Fireworks & Test 10s Controls
+    // =========================================================================
+    canvas.addEventListener("pointerdown", (e) => {
+      const rect = canvas.getBoundingClientRect();
+      const x = e.clientX - rect.left;
+      const y = e.clientY - rect.top;
+      launchFirework({
+        x,
+        y: Math.min(y, horizonY * 0.68)
+      });
+    });
+
+    testBtn.addEventListener("click", (e) => {
+      e.stopPropagation();
+      clearSalvoTimers();
+      rockets.length = 0;
+      particles.length = 0;
+      testModeActive = true;
+      testEndEpoch = Date.now() + 10900; // holds "10" cleanly for a full visual beat
+      mode = "countdown"; // force clean transition into final10
+      lastFinalSecond = -1;
+      lastNormalSec = -1;
+      liveBtn.classList.remove("hidden");
+      testBtn.textContent = "Replay 10s";
+    });
+
+    liveBtn.addEventListener("click", (e) => {
+      e.stopPropagation();
+      clearSalvoTimers();
+      testModeActive = false;
+      celebratedOnce = false;
+      lastFinalSecond = -1;
+      lastNormalSec = -1;
+      rockets.length = 0;
+      particles.length = 0;
+      liveBtn.classList.add("hidden");
+      testBtn.textContent = "Test 10s";
+    });
+
+    // Allow Escape key inside the embedded iframe to close the parent modal
+    document.addEventListener("keydown", (e) => {
+      if (e.key === "Escape" && window.parent !== window) {
+        window.parent.postMessage({ type: "close-ny2027" }, "*");
+      }
+    });
+
+    // Boot
+    resize();
+    requestAnimationFrame(frame);
+  </script>
+</body>
+</html>
