@@ -13,12 +13,12 @@
   var isOpen = false;
 
   function resolveCountdownUrl() {
-    var base = './countdown-2027.html';
+    var base = './countdown-2027.html?v=1.0.10';
     try {
       var params = new URLSearchParams(window.location.search);
       var mode = params.get('mode');
       if (mode && mode.toLowerCase() === 'live') {
-        return base + '?mode=live';
+        return base + '&mode=live';
       }
     } catch (_) {
       // ignore URL parsing errors

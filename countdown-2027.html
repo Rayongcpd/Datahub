@@ -63,64 +63,6 @@
       background: radial-gradient(ellipse at 50% 42%, rgba(0, 0, 0, 0) 48%, rgba(2, 5, 13, 0.42) 100%);
     }
 
-    /* Top-right minimal translucent test controls */
-    .hud-controls {
-      position: absolute;
-      top: 16px;
-      right: 18px;
-      z-index: 20;
-      display: flex;
-      align-items: center;
-      gap: 8px;
-    }
-
-    .hud-controls.hidden {
-      display: none !important;
-    }
-
-    .hud-btn {
-      appearance: none;
-      border: 1px solid rgba(255, 224, 150, 0.30);
-      background: rgba(6, 14, 28, 0.48);
-      color: rgba(255, 236, 186, 0.92);
-      font-family: var(--sans-font);
-      font-size: 12px;
-      font-weight: 500;
-      letter-spacing: 0.04em;
-      padding: 6px 13px;
-      border-radius: 999px;
-      backdrop-filter: blur(10px);
-      -webkit-backdrop-filter: blur(10px);
-      cursor: pointer;
-      transition: background 0.2s ease, border-color 0.2s ease, box-shadow 0.2s ease, transform 0.15s ease;
-    }
-
-    .hud-btn:hover {
-      background: rgba(255, 200, 96, 0.18);
-      border-color: rgba(255, 224, 150, 0.65);
-      box-shadow: 0 0 18px rgba(255, 196, 84, 0.22);
-      transform: translateY(-1px);
-    }
-
-    .hud-btn:active {
-      transform: translateY(0);
-    }
-
-    .hud-btn.live-btn {
-      border-color: rgba(72, 245, 181, 0.38);
-      color: rgba(162, 255, 222, 0.94);
-    }
-
-    .hud-btn.live-btn:hover {
-      background: rgba(72, 245, 181, 0.14);
-      border-color: rgba(72, 245, 181, 0.72);
-      box-shadow: 0 0 14px rgba(72, 245, 181, 0.24);
-    }
-
-    .hud-btn.hidden {
-      display: none;
-    }
-
     /* Non-blocking centered luminous countdown typography */
     .countdown-overlay {
       position: absolute;
@@ -403,17 +345,6 @@
     }
 
     @media (max-width: 640px) {
-      .hud-controls {
-        top: 12px;
-        right: 12px;
-        gap: 6px;
-      }
-
-      .hud-btn {
-        font-size: 11px;
-        padding: 5px 11px;
-      }
-
       .time-block {
         min-width: 58px;
       }
@@ -439,11 +370,6 @@
   <main class="stage" id="stage" aria-label="ค่ำคืนจังหวัดระยอง นับถอยหลังปีใหม่ 2027">
     <canvas id="sceneCanvas"></canvas>
     <div class="vignette"></div>
-
-    <div class="hud-controls" id="hudControls">
-      <button type="button" class="hud-btn live-btn hidden" id="liveBtn" title="กลับสู่เวลาจริง GMT+7">Live</button>
-      <button type="button" class="hud-btn" id="testBtn" title="จำลอง 10 วินาทีสุดท้ายและชมพลุ">Test 10s</button>
-    </div>
 
     <div class="countdown-overlay" id="overlay">
       <div class="location-pill">
@@ -496,18 +422,11 @@
 
   <script>
     // =========================================================================
-    // CONFIGURATION (แก้ค่านี้เป็น false เมื่อนำขึ้นเว็บจริงเพื่อซ่อนปุ่ม Test 10s)
+    // CONFIGURATION
     // =========================================================================
-    const SHOW_TEST_BUTTON = false;
-
     // เป้าหมาย: 1 มกราคม 2027 (พ.ศ. 2570) เวลา 00:00:00 น. ตามเวลาประเทศไทย (GMT+7)
     const TARGET_ISO = "2027-01-01T00:00:00+07:00";
     const TARGET_EPOCH = Date.parse(TARGET_ISO);
-
-    // ตรวจสอบ URL parameter เช่น ?mode=live เพื่อซ่อนปุ่มทดสอบอัตโนมัติ
-    const urlParams = new URLSearchParams(window.location.search);
-    const isLiveParam = (urlParams.get("mode") || "").toLowerCase() === "live";
-    const allowTestControls = SHOW_TEST_BUTTON && !isLiveParam;
 
     // =========================================================================
     // DOM REFERENCES
@@ -515,9 +434,6 @@
     const stage = document.getElementById("stage");
     const canvas = document.getElementById("sceneCanvas");
     const ctx = canvas.getContext("2d");
-    const hudControls = document.getElementById("hudControls");
-    const testBtn = document.getElementById("testBtn");
-    const liveBtn = document.getElementById("liveBtn");
     const overlay = document.getElementById("overlay");
     const tapHint = document.getElementById("tapHint");
 
@@ -527,10 +443,6 @@
     const valSecs = document.getElementById("valSecs");
     const finalNum = document.getElementById("finalNum");
     const finalSub = document.getElementById("finalSub");
-
-    if (!allowTestControls) {
-      hudControls.classList.add("hidden");
-    }
 
     // =========================================================================
     // STATE
@@ -543,8 +455,6 @@
     let lastFrameMs = performance.now();
 
     let mode = "countdown"; // "countdown" | "final10" | "celebrate"
-    let testModeActive = false;
-    let testEndEpoch = 0;
     let lastFinalSecond = -1;
     let lastNormalSec = -1;
     let celebratedOnce = false;
@@ -598,7 +508,7 @@
     function pick(arr) { return arr[(Math.random() * arr.length) | 0]; }
     function clamp(v, min, max) { return v < min ? min : v > max ? max : v; }
     function pad2(n) { return String(Math.max(0, Math.floor(n))).padStart(2, "0"); }
-    function getEffectiveTargetEpoch() { return testModeActive ? testEndEpoch : TARGET_EPOCH; }
+    function getEffectiveTargetEpoch() { return TARGET_EPOCH; }
 
     function makeSeededRandom(seed) {
       let s = seed % 2147483647;
@@ -2130,7 +2040,7 @@
           skyFlashColor = "255, 212, 118";
           skyFlashX = 0.5;
           skyFlashY = 0.28;
-          if (!celebratedOnce || testModeActive) {
+          if (!celebratedOnce) {
             celebratedOnce = true;
             triggerOpeningSalvo();
           }
@@ -2219,7 +2129,7 @@
     }
 
     // =========================================================================
-    // INTERACTIONS: Click/Tap Sky to Launch Fireworks & Test 10s Controls
+    // INTERACTIONS: Click/Tap Sky to Launch Fireworks
     // =========================================================================
     canvas.addEventListener("pointerdown", (e) => {
       const rect = canvas.getBoundingClientRect();
@@ -2229,33 +2139,6 @@
         x,
         y: Math.min(y, horizonY * 0.68)
       });
-    });
-
-    testBtn.addEventListener("click", (e) => {
-      e.stopPropagation();
-      clearSalvoTimers();
-      rockets.length = 0;
-      particles.length = 0;
-      testModeActive = true;
-      testEndEpoch = Date.now() + 10900; // holds "10" cleanly for a full visual beat
-      mode = "countdown"; // force clean transition into final10
-      lastFinalSecond = -1;
-      lastNormalSec = -1;
-      liveBtn.classList.remove("hidden");
-      testBtn.textContent = "Replay 10s";
-    });
-
-    liveBtn.addEventListener("click", (e) => {
-      e.stopPropagation();
-      clearSalvoTimers();
-      testModeActive = false;
-      celebratedOnce = false;
-      lastFinalSecond = -1;
-      lastNormalSec = -1;
-      rockets.length = 0;
-      particles.length = 0;
-      liveBtn.classList.add("hidden");
-      testBtn.textContent = "Test 10s";
     });
 
     // Allow Escape key inside the embedded iframe to close the parent modal

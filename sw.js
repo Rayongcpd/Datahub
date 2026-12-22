@@ -3,7 +3,7 @@
  * Caches Local App Shell + External UI CDNs (Tailwind, Fonts, Icons, Charts)
  */
 
-const CACHE_VERSION = 'v1.0.9';
+const CACHE_VERSION = 'v1.0.10';
 const SHELL_CACHE = `datahub-shell-${CACHE_VERSION}`;
 const CDN_CACHE = `datahub-cdn-${CACHE_VERSION}`;
 
@@ -100,29 +100,45 @@ self.addEventListener('fetch', (event) => {
     return;
   }
 
-  // 1. Navigation requests (HTML App Shell): Stale-While-Revalidate with Offline Fallback
+  // 1. Navigation requests (HTML App Shell):
+  //    - countdown-2027.html uses Network-First so updates appear immediately
+  //    - main index.html uses Stale-While-Revalidate with Offline Fallback
   if (req.mode === 'navigate') {
     const isCountdownPage = url.pathname.endsWith('/countdown-2027.html');
-    const shellTarget = isCountdownPage ? './countdown-2027.html' : './index.html';
     event.respondWith(
       (async () => {
         const shellCache = await caches.open(SHELL_CACHE);
-        const cachedPage = isCountdownPage
-          ? await shellCache.match('./countdown-2027.html')
-          : ((await shellCache.match('./index.html')) || (await shellCache.match('./')));
+
+        if (isCountdownPage) {
+          try {
+            const netRes = await fetch(req, { cache: 'no-cache' });
+            if (netRes && netRes.ok) {
+              shellCache.put('./countdown-2027.html', netRes.clone());
+              return netRes;
+            }
+          } catch (_) {
+            // offline fallback below
+          }
+          const cachedCountdown = await shellCache.match('./countdown-2027.html');
+          if (cachedCountdown) return cachedCountdown;
+          const offlinePage = await shellCache.match('./offline.html');
+          return offlinePage || new Response('Offline', { status: 503, headers: { 'Content-Type': 'text/plain;charset=utf-8' } });
+        }
+
+        const cachedIndex = (await shellCache.match('./index.html')) || (await shellCache.match('./'));
 
         const networkFetch = fetch(req)
           .then((res) => {
             if (res && res.ok) {
-              shellCache.put(shellTarget, res.clone());
+              shellCache.put('./index.html', res.clone());
             }
             return res;
           })
           .catch(() => null);
 
-        if (cachedPage) {
+        if (cachedIndex) {
           event.waitUntil(networkFetch);
-          return cachedPage;
+          return cachedIndex;
         }
 
         const netRes = await networkFetch;
